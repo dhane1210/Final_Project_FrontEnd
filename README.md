@@ -21,3 +21,11 @@ Copy `.env.example` to `.env.local` to override the Spring API URL. It defaults 
 Use `npm run lint` and `npm run build` for verification, then `npm run preview` to serve the production build locally. Configure SPA fallback to `index.html` when deploying.
 
 The original university frontend is available at the `university-original` Git tag.
+
+## Authentication
+
+Visit `/register` to create a patient or doctor account, then use `/login`. New doctor accounts require backend administrator approval. Patients land at `/patient` and approved doctors at `/doctor`.
+
+The JWT lives in tab-scoped session storage for reloads. Spring validates it through `/api/users/me` before protected content opens. Signing out clears the token and query cache. An expired or rejected session requires another sign-in.
+
+Run `npm test` for the focused auth suite. For live checks, use the backend development guide's isolated synthetic demo setup and run Vite at `http://localhost:5173` with the API URL pointing to Spring. Use fresh synthetic accounts for registration and the approved demo doctor for the professional route.

@@ -4,4 +4,6 @@
 - **8.2 Foundation** — root-level Vite app, shared API client, query provider, and minimal routing.
 - **8.3 Design system** — community-focused public and patient experiences and a structured professional layout, sharing indigo tokens, typography, and theme preferences.
   Production build, lint, browser routing, theme behavior, keyboard disclosure, and token contrast verified.
+- **8.4 Authentication** — patient and doctor registration, Spring-validated sessions, and role-protected landing pages.
+  Focused auth tests and isolated Spring browser verification cover session restoration, approval feedback, role routing, and logout.
 - Later tasks will connect user and doctor workflows to Spring.

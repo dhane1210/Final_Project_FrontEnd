@@ -1,15 +1,34 @@
+import { lazy, Suspense } from 'react'
 import { Link, Navigate, Route, Routes } from 'react-router-dom'
 import { ProfessionalPreview } from '@/features/design-preview/ProfessionalPreview'
 import { CommunityPreview } from '@/features/design-preview/CommunityPreview'
 import { Home } from '@/features/home/Home'
+import { AccountLanding } from '@/features/auth/AccountLanding'
+import { StateMessage } from '@/shared/ui/StateMessage'
 import { buttonVariants } from '@/shared/ui/button-variants'
 import { PublicLayout } from './layouts/PublicLayout'
+
+const LoginPage = lazy(() => import('@/features/auth/AuthPages').then(({ LoginPage }) => ({ default: LoginPage })))
+const RegistrationPage = lazy(() => import('@/features/auth/AuthPages').then(({ RegistrationPage }) => ({ default: RegistrationPage })))
+
+const formLoading = <StateMessage state="loading" title="Loading form" description="Preparing your account form." />
 
 export function App() {
   return (
     <Routes>
       <Route element={<PublicLayout />}>
         <Route index element={<Home />} />
+        <Route path="login" element={<Suspense fallback={formLoading}><LoginPage /></Suspense>} />
+        <Route path="register" element={<Suspense fallback={formLoading}><RegistrationPage /></Suspense>} />
+        <Route path="patient" element={<AccountLanding role="USER" />} />
+        <Route path="doctor" element={<AccountLanding role="DOCTOR" />} />
+        <Route path="unsupported-account" element={
+          <section className="space-y-4">
+            <h1 className="text-2xl font-bold">Account type unavailable</h1>
+            <p>Mindful currently supports patient and doctor workspaces.</p>
+            <Link to="/login" className={buttonVariants()}>Back to sign in</Link>
+          </section>
+        } />
         <Route path="preview" element={<Navigate to="/preview/community" replace />} />
         <Route path="preview/community" element={<CommunityPreview />} />
         <Route path="preview/dashboard" element={<Navigate to="/preview/professional" replace />} />

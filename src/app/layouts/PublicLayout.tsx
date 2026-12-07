@@ -1,6 +1,7 @@
 import { HeartHandshake } from 'lucide-react'
 import { Link, Outlet } from 'react-router-dom'
 import { ThemeSwitcher } from '../theme/ThemeSwitcher'
+import { landingFor, useAuth } from '@/features/auth/auth'
 import { ResponsiveNav } from './ResponsiveNav'
 
 const publicItems = [
@@ -10,6 +11,10 @@ const publicItems = [
 ]
 
 export function PublicLayout() {
+  const { account } = useAuth()
+  const items = [...publicItems, account
+    ? { to: landingFor(account.role), label: "My workspace" }
+    : { to: "/login", label: "Sign in" }]
   return (
     <div className="flex min-h-dvh flex-col">
       <a href="#main-content" className="sr-only focus:not-sr-only focus:m-4 focus:self-start">
@@ -23,7 +28,7 @@ export function PublicLayout() {
           </Link>
           <ThemeSwitcher />
           <div className="w-full md:w-auto">
-            <ResponsiveNav label="Main menu" items={publicItems} />
+            <ResponsiveNav label="Main menu" items={items} />
           </div>
         </div>
       </header>
