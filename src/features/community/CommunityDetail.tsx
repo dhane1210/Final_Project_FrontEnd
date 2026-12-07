@@ -1,10 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, UsersRound } from 'lucide-react'
+import { ArrowLeft, BookOpen, UsersRound } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { apiClient } from '@/shared/api/client'
 import { buttonVariants } from '@/shared/ui/button-variants'
 import { joinedCommunities } from '@/features/patient/patient-api'
 import { PatientState } from '@/features/patient/PatientState'
+import { blogDirectoryPath } from './blogs/blog-api'
 import { DiscussionFeed } from './discussion/DiscussionFeed'
 import { communityCreator, communityDetail } from './community-api'
 
@@ -58,6 +59,9 @@ function CommunityInfo({ accountId, id }: { accountId: number; id: number }) {
           : creator.data && <p className="text-sm">Created by {creator.data.user.username}</p>}
       </header>
       <div className="space-y-4 p-5 sm:p-7">
+        <Link to={blogDirectoryPath(id)} className={buttonVariants({ variant: 'secondary' })}>
+          <BookOpen aria-hidden="true" /> Blogs
+        </Link>
         {group.description && <p className="max-w-prose leading-relaxed text-muted-foreground">{group.description}</p>}
         {joined.isPending ? <PatientState state="loading" title="Membership" description="Checking whether you’ve joined this community." />
           : joined.isError ? <PatientState state="error" title="Membership" description="Could not verify your membership." retry={joined.refetch} />

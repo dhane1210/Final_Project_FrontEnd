@@ -12,4 +12,6 @@
   All 18 frontend tests, build, and lint passed. Isolated Spring and browser checks verified filtering, joining, persistence, dashboard updates, and membership isolation.
 - **8.6.2 Community discussion** — posts, nested comments, reactions, anonymous posting, and protected attachments.
   All 24 frontend tests, build, and lint passed. Browser checks against isolated Spring and MySQL covered anonymous ownership, protected image replacement, comments, reactions, deletion, and nonmember access.
+- **8.6.3 Community blogs** — article directory, reader, publishing, and author-only deletion. Spring now requires membership or creator access for community blog publication.
+  All 30 frontend tests, build, lint, and the backend publishing regression passed. Production browser checks against Spring verified named and anonymous publication, ownership after reload, deletion, and outsider restrictions.
 - Later tasks will connect user and doctor workflows to Spring.

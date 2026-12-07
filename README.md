@@ -47,3 +47,9 @@ Open a community to read its posts. Joined members and the creator can post, exp
 Anonymous posts display as **Anonymous**. The frontend remembers only the IDs of anonymous posts created in the current session so their creator can edit or delete them before reload or sign-out. Spring still verifies ownership on every write.
 
 Post images accept JPEG and PNG up to the backend's default 5 MiB limit. Existing images can be replaced. Leaving the file field blank preserves the image on edit. Protected images are fetched with the active session from the configured backend origin. Spring may reject post deletion when comments or reactions reference it.
+
+## Community blogs
+
+Open **Blogs** from a community to browse at `/patient/communities/:communityId/blogs`. Individual articles open at `/patient/communities/:communityId/blogs/:blogId`. Spring allows joined members and the community creator to publish. Article titles are limited to 200 characters and article content to 255 UTF-8 bytes. The composer shows the byte count and preserves drafts after failed submissions.
+
+Anonymous articles display as **Anonymous**. To show deletion controls after a reload, the frontend reads the authenticated ownership endpoint and caches only the returned article IDs. Spring verifies ownership on deletion. The current blog API has no editing, attachments, comments, or reactions.

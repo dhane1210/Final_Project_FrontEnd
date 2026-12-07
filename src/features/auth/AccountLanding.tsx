@@ -13,7 +13,9 @@ const PatientProfile = lazy(() => import('@/features/patient/PatientProfile').th
 const CommunityDirectory = lazy(() => import('@/features/community/CommunityDirectory').then(({ CommunityDirectory }) => ({ default: CommunityDirectory })))
 const CommunityDetail = lazy(() => import('@/features/community/CommunityDetail').then(({ CommunityDetail }) => ({ default: CommunityDetail })))
 
-export function AccountLanding({ role, profile = false, community }: { role: 'USER' | 'DOCTOR'; profile?: boolean; community?: 'directory' | 'detail' }) {
+const CommunityBlogs = lazy(() => import('@/features/community/blogs/CommunityBlogs').then(({ CommunityBlogs }) => ({ default: CommunityBlogs })))
+
+export function AccountLanding({ role, profile = false, community }: { role: 'USER' | 'DOCTOR'; profile?: boolean; community?: 'directory' | 'detail' | 'blogs' }) {
   const { account, status, signOut } = useAuth()
   if (status !== 'ready') return <SessionCheck />
   if (!account) return <Navigate to="/login" replace />
@@ -37,6 +39,7 @@ export function AccountLanding({ role, profile = false, community }: { role: 'US
       <Suspense fallback={<StateMessage state="loading" title="Loading workspace" description="Preparing your patient view." />}>
         {community === 'directory' ? <CommunityDirectory key={account.id} accountId={account.id} />
           : community === 'detail' ? <CommunityDetail key={account.id} accountId={account.id} />
+          : community === 'blogs' ? <CommunityBlogs key={account.id} accountId={account.id} />
           : profile ? <PatientProfile accountId={account.id} />
           : <PatientDashboard account={account} />}
       </Suspense>
