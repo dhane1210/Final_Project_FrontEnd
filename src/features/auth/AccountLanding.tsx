@@ -18,6 +18,9 @@ const CommunityBlogs = lazy(() => import('@/features/community/blogs/CommunityBl
 const DoctorDashboard = lazy(() => import('@/features/doctor/DoctorDashboard').then(({ DoctorDashboard }) => ({ default: DoctorDashboard })))
 const DoctorProfile = lazy(() => import('@/features/doctor/DoctorProfile').then(({ DoctorProfile }) => ({ default: DoctorProfile })))
 
+const ManagedDirectory = lazy(() => import('@/features/doctor/communities/ManagedDirectory').then(({ ManagedDirectory }) => ({ default: ManagedDirectory })))
+const ManagedCommunity = lazy(() => import('@/features/doctor/communities/ManagedCommunity').then(({ ManagedCommunity }) => ({ default: ManagedCommunity })))
+
 export function AccountLanding({ role, profile = false, community }: { role: 'USER' | 'DOCTOR'; profile?: boolean; community?: 'directory' | 'detail' | 'blogs' }) {
   const { account, status, signOut } = useAuth()
   if (status !== 'ready') return <SessionCheck />
@@ -25,14 +28,17 @@ export function AccountLanding({ role, profile = false, community }: { role: 'US
   if (account.role !== role) return <Navigate to={landingFor(account.role)} replace />
 
   const items = [{ label: 'Overview', to: landingFor(role) }]
-  if (role === 'USER') items.push({ label: 'Communities', to: '/patient/communities' })
+  items.push({ label: 'Communities', to: role === 'DOCTOR' ? '/doctor/communities' : '/patient/communities' })
   items.push({ label: 'Profile', to: role === 'DOCTOR' ? '/doctor/profile' : '/patient/profile' })
 
   const logoutButton = <button type="button" className={buttonVariants({ variant: 'secondary' })} onClick={signOut}>Sign out</button>
   return role === 'DOCTOR' ? (
-    <ProfessionalLayout heading={profile ? 'Doctor profile' : 'Doctor workspace'} items={items}>
+    <ProfessionalLayout heading={community ? 'Manage communities' : profile ? 'Doctor profile' : 'Doctor workspace'} items={items}>
       <Suspense fallback={<StateMessage state="loading" title="Loading workspace" description="Preparing your professional view." />}>
-        {profile ? <DoctorProfile key={account.id} accountId={account.id} /> : <DoctorDashboard key={account.id} account={account} />}
+        {community === 'directory' ? <ManagedDirectory key={account.id} accountId={account.id} />
+          : community ? <ManagedCommunity key={account.id} accountId={account.id} blogs={community === 'blogs'} />
+          : profile ? <DoctorProfile key={account.id} accountId={account.id} />
+          : <DoctorDashboard key={account.id} account={account} />}
       </Suspense>
       {logoutButton}
     </ProfessionalLayout>

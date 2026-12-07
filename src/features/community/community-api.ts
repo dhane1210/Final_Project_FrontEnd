@@ -13,4 +13,5 @@ export const communityDetail = (accountId: number, communityId: number) =>
 export const communityCreator = (accountId: number, creatorId: number) =>
   patientQuery(accountId, ['community-creator', creatorId], `/doctors/${creatorId}`, publicDoctor, true)
 
-export const communityPath = (id: number) => `/patient/communities/${id}`
+export type CommunityWorkspace = 'patient' | 'doctor'
+export const communityPath = (id: number, workspace: CommunityWorkspace = 'patient') => `/${workspace}/communities/${id}`

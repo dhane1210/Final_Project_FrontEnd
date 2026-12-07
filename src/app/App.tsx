@@ -27,6 +27,10 @@ export function App() {
         <Route path="patient/communities/:communityId/blogs/:blogId" element={<AccountLanding role="USER" community="blogs" />} />
         <Route path="patient/profile" element={<AccountLanding role="USER" profile />} />
         <Route path="doctor" element={<AccountLanding role="DOCTOR" />} />
+        <Route path="doctor/communities" element={<AccountLanding role="DOCTOR" community="directory" />} />
+        <Route path="doctor/communities/:communityId" element={<AccountLanding role="DOCTOR" community="detail" />} />
+        <Route path="doctor/communities/:communityId/blogs" element={<AccountLanding role="DOCTOR" community="blogs" />} />
+        <Route path="doctor/communities/:communityId/blogs/:blogId" element={<AccountLanding role="DOCTOR" community="blogs" />} />
         <Route path="doctor/profile" element={<AccountLanding role="DOCTOR" profile />} />
         <Route path="unsupported-account" element={
           <section className="space-y-4">

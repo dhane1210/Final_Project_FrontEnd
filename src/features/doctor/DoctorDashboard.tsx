@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import type { Account } from '@/features/auth/auth'
 import { displayTime } from '@/features/patient/patient-api'
 import { PatientState } from '@/features/patient/PatientState'
+import { managedCommunityPath } from './communities/managed-api'
 import { buttonVariants } from '@/shared/ui/button-variants'
 import { badgeLabel, doctorAppointments, doctorAppointmentStats, doctorCommunities, doctorCommunityStats, doctorProfileQuery } from './doctor-api'
 
@@ -89,7 +90,7 @@ export function DoctorDashboard({ account }: { account: Account }) {
             : communities.data.length === 0 ? <PatientState state="empty" title="No managed communities" description="Communities you create will appear here." />
             : <ul className="space-y-2">
               {communities.data.map(community => <li key={community.id} className="space-y-2 rounded-xl border border-border bg-card p-4 wrap-anywhere">
-                <h3 className="font-bold">{community.name}</h3>
+                <h3 className="font-bold"><Link to={managedCommunityPath(community.id)} className="text-primary hover:underline">{community.name}</Link></h3>
                 {community.description && <p className="text-sm text-muted-foreground">{community.description}</p>}
                 {community.topicTag && <span className="inline-block rounded-md bg-accent px-2 py-1 text-xs font-semibold text-accent-foreground">{community.topicTag}</span>}
               </li>)}

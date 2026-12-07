@@ -6,7 +6,7 @@ import { apiClient } from '@/shared/api/client'
 import { buttonVariants } from '@/shared/ui/button-variants'
 import { PatientState } from '@/features/patient/PatientState'
 import { joinedCommunities } from '@/features/patient/patient-api'
-import { communityDetail, communityPath } from '../community-api'
+import { communityDetail, communityPath, type CommunityWorkspace } from '../community-api'
 import { BlogComposer } from './BlogComposer'
 import { blogDirectoryPath, blogPath, blogQuery, blogsQuery, ownedBlogIds, type Blog } from './blog-api'
 
@@ -15,18 +15,18 @@ function routeId(value: string | undefined) {
   return value && /^[1-9]\d*$/.test(value) && Number.isSafeInteger(id) ? id : null
 }
 
-export function CommunityBlogs({ accountId }: { accountId: number }) {
+export function CommunityBlogs({ accountId, workspace = 'patient' }: { accountId: number; workspace?: CommunityWorkspace }) {
   const { communityId, blogId } = useParams()
   const group = routeId(communityId)
   const article = routeId(blogId)
   if (group === null || (blogId !== undefined && article === null)) {
     return <>
-      <Link className={buttonVariants({ variant: 'ghost' })} to="/patient/communities">All communities</Link>
+      <Link className={buttonVariants({ variant: 'ghost' })} to={`/${workspace}/communities`}>All communities</Link>
       <PatientState state="error" title="Article unavailable" description="Choose an article from a community’s blog directory." />
     </>
   }
-  return article === null ? <BlogDirectory key={group} accountId={accountId} communityId={group} />
-    : <BlogReader key={`${group}/${article}`} accountId={accountId} communityId={group} blogId={article} />
+  return article === null ? <BlogDirectory key={group} accountId={accountId} communityId={group} workspace={workspace} />
+    : <BlogReader key={`${group}/${article}`} accountId={accountId} communityId={group} workspace={workspace} blogId={article} />
 }
 
 const articleDate = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' })
@@ -40,7 +40,7 @@ function Byline({ blog }: { blog: Blog }) {
   )
 }
 
-function BlogDirectory({ accountId, communityId }: { accountId: number; communityId: number }) {
+function BlogDirectory({ accountId, communityId, workspace }: { accountId: number; communityId: number; workspace: CommunityWorkspace }) {
   const client = useQueryClient()
   const navigate = useNavigate()
   const [composing, setComposing] = useState(false)
@@ -50,11 +50,13 @@ function BlogDirectory({ accountId, communityId }: { accountId: number; communit
   const blogs = useQuery({ ...options, enabled: !!group.data })
   const canPublish = group.data?.createdBy === accountId ||
     (!membership.isError && !!membership.data?.some(item => item.id === communityId))
+  const Title = workspace === 'doctor' ? 'h2' : 'h1'
+  const ArticleTitle = workspace === 'doctor' ? 'h3' : 'h2'
   const articles = [...(blogs.data ?? [])].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
 
   return (
     <>
-      <Link to={communityPath(communityId)} className={buttonVariants({ variant: 'ghost' })}>
+      <Link to={communityPath(communityId, workspace)} className={buttonVariants({ variant: 'ghost' })}>
         <ArrowLeft aria-hidden="true" /> Back to community
       </Link>
       {group.isPending ? <PatientState state="loading" title="Community blogs" description="Opening the community." />
@@ -64,7 +66,7 @@ function BlogDirectory({ accountId, communityId }: { accountId: number; communit
             <div className="min-w-0 space-y-2 wrap-anywhere">
               <BookOpen aria-hidden="true" className="size-6 text-primary" />
               <p className="text-sm font-semibold">{group.data.name}</p>
-              <h1 className="text-2xl font-bold sm:text-3xl">Community blogs</h1>
+              <Title className="text-2xl font-bold sm:text-3xl">Community blogs</Title>
               <p className="text-sm">Reflections and stories from the community.</p>
             </div>
             {canPublish && !composing && <button className={buttonVariants()} type="button" onClick={() => setComposing(true)}>
@@ -77,17 +79,17 @@ function BlogDirectory({ accountId, communityId }: { accountId: number; communit
             onPublished={id => {
               void client.invalidateQueries({ queryKey: options.queryKey, exact: true })
               void client.invalidateQueries({ queryKey: ownedBlogIds(accountId).queryKey, exact: true })
-              navigate(blogPath(communityId, id))
+              navigate(blogPath(communityId, id, workspace))
             }} />}
           {blogs.isPending ? <PatientState state="loading" title="Articles" description="Loading the latest articles." />
             : blogs.isError ? <PatientState state="error" title="Articles" description="Could not load this directory." retry={blogs.refetch} />
             : articles.length === 0 ? <PatientState state="empty" title="No articles yet" description="Published articles will appear here." />
             : <ul className="grid gap-4 lg:grid-cols-2">
               {articles.map(blog => <li key={blog.id} className="min-w-0">
-                <Link to={blogPath(communityId, blog.id)}
+                <Link to={blogPath(communityId, blog.id, workspace)}
                   className="group flex h-full flex-col gap-3 rounded-xl border border-border bg-card p-5 wrap-anywhere hover:border-primary">
                   <div className="flex items-start justify-between gap-3">
-                    <h2 className="font-heading text-xl leading-snug font-bold group-hover:text-primary">{blog.title}</h2>
+                    <ArticleTitle className="font-heading text-xl leading-snug font-bold group-hover:text-primary">{blog.title}</ArticleTitle>
                     <ArrowUpRight aria-hidden="true" className="size-5 shrink-0 text-primary" />
                   </div>
                   <p className="line-clamp-2 flex-1 text-sm leading-relaxed text-muted-foreground">{blog.content}</p>
@@ -100,13 +102,14 @@ function BlogDirectory({ accountId, communityId }: { accountId: number; communit
   )
 }
 
-function BlogReader({ accountId, communityId, blogId }: { accountId: number; communityId: number; blogId: number }) {
+function BlogReader({ accountId, communityId, blogId, workspace }: { accountId: number; communityId: number; blogId: number; workspace: CommunityWorkspace }) {
   const client = useQueryClient()
   const navigate = useNavigate()
   const [confirm, setConfirm] = useState(false)
   const options = blogQuery(accountId, communityId, blogId)
   const article = useQuery(options)
   const ownership = useQuery({ ...ownedBlogIds(accountId), enabled: article.data?.anonymous === true })
+  const Title = workspace === 'doctor' ? 'h2' : 'h1'
   const mayDelete = article.data?.anonymous ? ownership.data?.includes(blogId) : article.data?.authorId === accountId
   const remove = useMutation({
     mutationFn: () => apiClient.delete(`/blogs/${blogId}`, { verifySessionOnUnauthorized: true }),
@@ -114,20 +117,20 @@ function BlogReader({ accountId, communityId, blogId }: { accountId: number; com
       void client.invalidateQueries({ queryKey: blogsQuery(accountId, communityId).queryKey, exact: true })
       void client.invalidateQueries({ queryKey: ownedBlogIds(accountId).queryKey, exact: true })
       client.removeQueries({ queryKey: options.queryKey, exact: true })
-      navigate(blogDirectoryPath(communityId), { replace: true })
+      navigate(blogDirectoryPath(communityId, workspace), { replace: true })
     },
   })
 
   return (
     <>
-      <Link to={blogDirectoryPath(communityId)} className={buttonVariants({ variant: 'ghost' })}>
+      <Link to={blogDirectoryPath(communityId, workspace)} className={buttonVariants({ variant: 'ghost' })}>
         <ArrowLeft aria-hidden="true" /> All articles
       </Link>
       {article.isPending ? <PatientState state="loading" title="Article" description="Opening the article." />
         : article.isError ? <PatientState state="error" title="Article unavailable" description="This article could not be opened in this community." retry={article.refetch} />
         : <article className="overflow-hidden rounded-xl border border-border bg-card">
           <header className="space-y-3 border-b border-border bg-accent p-5 text-accent-foreground sm:p-8">
-            <h1 className="max-w-3xl text-3xl leading-tight font-bold wrap-anywhere sm:text-4xl">{article.data.title}</h1>
+            <Title className="max-w-3xl text-3xl leading-tight font-bold wrap-anywhere sm:text-4xl">{article.data.title}</Title>
             <Byline blog={article.data} />
           </header>
           <div className="space-y-5 p-5 sm:p-8">

@@ -2,7 +2,7 @@ import { queryOptions } from '@tanstack/react-query'
 import { z } from 'zod'
 import { apiClient } from '@/shared/api/client'
 import { patientQuery } from '@/features/patient/patient-api'
-import { communityPath } from '../community-api'
+import { communityPath, type CommunityWorkspace } from '../community-api'
 
 const blogSchema = z.object({
   id: z.number(),
@@ -16,8 +16,8 @@ const blogSchema = z.object({
 }).transform(blog => blog.anonymous ? { ...blog, authorId: null, authorName: 'Anonymous' } : blog)
 
 export type Blog = z.infer<typeof blogSchema>
-export const blogDirectoryPath = (communityId: number) => `${communityPath(communityId)}/blogs`
-export const blogPath = (communityId: number, blogId: number) => `${blogDirectoryPath(communityId)}/${blogId}`
+export const blogDirectoryPath = (communityId: number, workspace?: CommunityWorkspace) => `${communityPath(communityId, workspace)}/blogs`
+export const blogPath = (communityId: number, blogId: number, workspace?: CommunityWorkspace) => `${blogDirectoryPath(communityId, workspace)}/${blogId}`
 
 export const blogsQuery = (accountId: number, communityId: number) =>
   patientQuery(accountId, ['blogs', communityId], `/blogs/community/${communityId}`, z.array(blogSchema), true)

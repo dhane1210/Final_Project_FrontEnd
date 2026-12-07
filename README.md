@@ -59,3 +59,9 @@ Anonymous articles display as **Anonymous**. To show deletion controls after a r
 `/doctor` shows managed communities, community activity, the next three pending or confirmed appointments, and overall appointment counts. `/doctor/profile` shows read-only professional details and the doctor’s own badge and ranking metrics.
 
 **Memberships** counts all memberships across managed communities. **Unique community members** counts distinct member accounts across those communities, regardless of role. Overall appointment counts come from Spring and are separate from the upcoming schedule. The schedule omits patient details and uses the same timezone-free, browser-local wall-clock assumption as the patient dashboard.
+
+### Managed communities
+
+Open **Communities** in the doctor workspace at `/doctor/communities` to create a community or open its management page. Only the creator can open management routes, view the management roster, or confirm member removal and deletion. The roster displays account names and roles. The discussion and blog views reuse the same author permissions and privacy handling as the patient workspace.
+
+Spring exposes community creation and deletion. Community editing has no API, and deletion may be blocked while memberships or content still reference the community. Deletion leaves those related records intact.

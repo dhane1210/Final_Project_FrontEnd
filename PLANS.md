@@ -16,4 +16,6 @@
   All 30 frontend tests, build, lint, and the backend publishing regression passed. Production browser checks against Spring verified named and anonymous publication, ownership after reload, deletion, and outsider restrictions.
 - **8.7.1 Doctor workspace** — read-only professional dashboard and profile, managed communities, and appointment summaries.
   All 35 frontend tests, build, and lint passed. Production browser checks against isolated Spring verified populated and empty doctor workspaces, profile navigation, appointment privacy, and role and account isolation.
+- **8.7.2 Doctor community management** — creator-only directory and detail, community creation and deletion, roster removal, and shared discussions and blogs.
+  All 42 frontend tests, build, and lint passed. The production browser verified creation, roster removal, blocked and successful deletion, shared posts and blogs, and creator isolation against Spring.
 - Later tasks will connect user and doctor workflows to Spring.
