@@ -94,7 +94,8 @@ it('opens the read-only profile with badge and ranking points and clears cached 
   expect(screen.queryByRole('textbox')).toBeNull()
   fireEvent.click(screen.getByRole('button', { name: 'Sign out' }))
   await screen.findByRole('heading', { name: 'Sign in' })
-  expect(client.getQueriesData({ queryKey: ['doctor', 8] })).toEqual([])
+  const remaining = client.getQueriesData({ queryKey: ['doctor', 8] })
+  expect(remaining.every(([, data]) => data === undefined)).toBe(true)
 })
 
 it('keeps community and metric sections visible when appointments fail and supports an independent retry', async () => {

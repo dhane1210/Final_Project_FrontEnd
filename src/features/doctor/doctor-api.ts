@@ -31,7 +31,7 @@ const appointmentStats = z.object({
   cancelledAppointments: z.number(),
 })
 
-const appointment = z.object({
+export const appointment = z.object({
   id: z.number(),
   doctorId: z.number(),
   scheduledAt: z.string(),
@@ -39,7 +39,7 @@ const appointment = z.object({
   status: z.enum(['PENDING', 'CONFIRMED', 'COMPLETED', 'CANCELLED', 'NO_SHOW']),
 })
 
-function doctorQuery<T>(id: number, key: string, url: string, schema: z.ZodType<T>, publicRead = false) {
+export function doctorQuery<T>(id: number, key: string, url: string, schema: z.ZodType<T>, publicRead = false) {
   return queryOptions({
     queryKey: ['doctor', id, key],
     queryFn: async ({ signal }) => schema.parse((await apiClient.get(url, {

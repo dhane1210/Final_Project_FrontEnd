@@ -65,3 +65,11 @@ Anonymous articles display as **Anonymous**. To show deletion controls after a r
 Open **Communities** in the doctor workspace at `/doctor/communities` to create a community or open its management page. Only the creator can open management routes, view the management roster, or confirm member removal and deletion. The roster displays account names and roles. The discussion and blog views reuse the same author permissions and privacy handling as the patient workspace.
 
 Spring exposes community creation and deletion. Community editing has no API, and deletion may be blocked while memberships or content still reference the community. Deletion leaves those related records intact.
+
+### Scheduling and appointments
+
+`/doctor/scheduling` manages hospital associations and lists future unbooked slots. Spring supports creating and removing slots. To change an unbooked slot’s time, remove it and create a replacement. Spring checks overlaps and refuses to remove booked slots or hospital associations that still have scheduling records.
+
+Slot inputs and appointment times use timezone-free local wall-clock values. The browser and the scheduling timezone are assumed to agree. Times are sent as entered, without a UTC conversion.
+
+`/doctor/appointments` filters by status and offers only supported transitions. Completion or no-show requires a confirmed appointment whose slot has ended. Spring makes that timing decision because the appointment response has no slot end time. The directory displays patient names and keeps existing notes intact during status updates.

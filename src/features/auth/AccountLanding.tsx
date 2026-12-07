@@ -21,7 +21,10 @@ const DoctorProfile = lazy(() => import('@/features/doctor/DoctorProfile').then(
 const ManagedDirectory = lazy(() => import('@/features/doctor/communities/ManagedDirectory').then(({ ManagedDirectory }) => ({ default: ManagedDirectory })))
 const ManagedCommunity = lazy(() => import('@/features/doctor/communities/ManagedCommunity').then(({ ManagedCommunity }) => ({ default: ManagedCommunity })))
 
-export function AccountLanding({ role, profile = false, community }: { role: 'USER' | 'DOCTOR'; profile?: boolean; community?: 'directory' | 'detail' | 'blogs' }) {
+const DoctorScheduling = lazy(() => import('@/features/doctor/scheduling/DoctorScheduling').then(({ DoctorScheduling }) => ({ default: DoctorScheduling })))
+const DoctorAppointments = lazy(() => import('@/features/doctor/scheduling/DoctorAppointments').then(({ DoctorAppointments }) => ({ default: DoctorAppointments })))
+
+export function AccountLanding({ role, profile = false, community, scheduling }: { role: 'USER' | 'DOCTOR'; profile?: boolean; community?: 'directory' | 'detail' | 'blogs'; scheduling?: 'availability' | 'appointments' }) {
   const { account, status, signOut } = useAuth()
   if (status !== 'ready') return <SessionCheck />
   if (!account) return <Navigate to="/login" replace />
@@ -29,13 +32,18 @@ export function AccountLanding({ role, profile = false, community }: { role: 'US
 
   const items = [{ label: 'Overview', to: landingFor(role) }]
   items.push({ label: 'Communities', to: role === 'DOCTOR' ? '/doctor/communities' : '/patient/communities' })
+  if (role === 'DOCTOR') items.push({ label: 'Scheduling', to: '/doctor/scheduling' }, { label: 'Appointments', to: '/doctor/appointments' })
   items.push({ label: 'Profile', to: role === 'DOCTOR' ? '/doctor/profile' : '/patient/profile' })
 
   const logoutButton = <button type="button" className={buttonVariants({ variant: 'secondary' })} onClick={signOut}>Sign out</button>
+  const doctorHeading = scheduling === 'availability' ? 'Scheduling' : scheduling === 'appointments' ? 'Appointments'
+    : community ? 'Manage communities' : profile ? 'Doctor profile' : 'Doctor workspace'
   return role === 'DOCTOR' ? (
-    <ProfessionalLayout heading={community ? 'Manage communities' : profile ? 'Doctor profile' : 'Doctor workspace'} items={items}>
+    <ProfessionalLayout heading={doctorHeading} items={items}>
       <Suspense fallback={<StateMessage state="loading" title="Loading workspace" description="Preparing your professional view." />}>
-        {community === 'directory' ? <ManagedDirectory key={account.id} accountId={account.id} />
+        {scheduling === 'availability' ? <DoctorScheduling key={account.id} accountId={account.id} />
+          : scheduling === 'appointments' ? <DoctorAppointments key={account.id} accountId={account.id} />
+          : community === 'directory' ? <ManagedDirectory key={account.id} accountId={account.id} />
           : community ? <ManagedCommunity key={account.id} accountId={account.id} blogs={community === 'blogs'} />
           : profile ? <DoctorProfile key={account.id} accountId={account.id} />
           : <DoctorDashboard key={account.id} account={account} />}
