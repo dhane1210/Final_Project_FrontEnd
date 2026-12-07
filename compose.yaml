@@ -1,0 +1,16 @@
+services:
+  frontend:
+    build: .
+    ports:
+      - "127.0.0.1:${MINDFUL_WEB_PORT:-5173}:80"
+    networks:
+      - mindful-network
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+networks:
+  mindful-network:
+    external: true

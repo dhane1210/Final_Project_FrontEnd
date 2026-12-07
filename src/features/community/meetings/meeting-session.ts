@@ -36,7 +36,7 @@ export function startMeetingSession({
   stateChanged: (state: CallState) => void; peersChanged: (peers: RemotePeer[]) => void
   stopMedia: () => void; attendanceChanged: () => void
 }) {
-  const socket = authenticatedSocket(signalingUrl, token, 4)
+  const socket = authenticatedSocket(signalingUrl, token, 4, import.meta.env.VITE_SIGNALING_PATH?.trim() || undefined)
   const preparation = new AbortController()
   let attendance: Promise<void> | undefined
   let activated = false

@@ -89,7 +89,7 @@ it('rolls back fresh numeric attendance after a full UUID room rejects the join'
   const { socket, adapter, publish, stopMedia } = start()
   socket.reply = { success: false, code: 'ROOM_FULL' }
   expect(adapter).not.toHaveBeenCalled()
-  expect(authenticatedSocket).toHaveBeenCalledWith('http://127.0.0.1:8000', 'synthetic-token', 4)
+  expect(authenticatedSocket).toHaveBeenCalledWith('http://127.0.0.1:8000', 'synthetic-token', 4, undefined)
   await socket.trigger('connect')
   await waitFor(() => expect(publish).toHaveBeenLastCalledWith({ status: 'error', message: expect.stringContaining('four participants') }))
   expect(socket.emitWithAck).toHaveBeenCalledWith('join room', { roomID: room })

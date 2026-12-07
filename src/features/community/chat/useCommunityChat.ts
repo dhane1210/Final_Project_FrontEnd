@@ -22,7 +22,7 @@ export function useCommunityChat(accountId: number, roomId: string, token: strin
   const status = axios.isAxiosError(history.error) ? history.error.response?.status : undefined
 
   useEffect(() => {
-    const socket = authenticatedSocket(serviceUrl, token)
+    const socket = authenticatedSocket(serviceUrl, token, undefined, import.meta.env.VITE_CHAT_PATH?.trim() || undefined)
     const options = chatHistory(accountId, roomId)
     const filter = { queryKey: options.queryKey, exact: true }
     const parseMessage = roomMessage(roomId)

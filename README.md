@@ -34,6 +34,38 @@ The workspace shell and portfolio previews load when their routes open. The meet
 
 The build is below Vite’s existing 500 kB chunk warning threshold. Rollup still reports two misplaced annotation markers in comments from the pinned Zod dependency. It drops those markers and completes the build. The dependency versions are unchanged.
 
+## Full stack with Docker
+
+Use Docker Compose v2 with `!reset` support. The four repositories keep separate Compose projects and share the external `mindful-network`. The full-stack overrides hide the host ports for Spring, MySQL, Redis, and MentalBERT. Vite and the standalone service commands still use their existing local settings.
+
+Create the network once with `docker network inspect mindful-network >/dev/null 2>&1 || docker network create mindful-network`. Then run these commands in order, from each repository root:
+
+| Repository | Command |
+| --- | --- |
+| MentalBERT | `docker compose -f compose.yaml -f compose.full-stack.yaml up -d --build --wait --wait-timeout 150` |
+| Spring Boot | `docker compose -f compose.yaml -f compose.full-stack.yaml --profile backend --profile redis up -d --build --wait` |
+| WebRTC | `docker compose build chat` followed by `docker compose up -d --no-build --wait` |
+| Frontend | `docker compose up -d --build --wait` |
+
+Before starting MentalBERT, set `MINDFUL_HF_MODEL_CACHE` to the existing model repository cache directory containing both `snapshots/` and `blobs/`. Set `MINDFUL_UID` and `MINDFUL_GID` to your local numeric user and group IDs so the worker can read the mounted snapshot. The existing Compose configuration mounts that cache read-only and selects the pinned revision.
+
+Before starting Spring, set `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_ROOT_PASSWORD`, and `JWT_SECRET` in the backend repository’s private `.env`. Set `NLP_SERVICE_ALLOWED_PREDICTIONS` to the exact label list in the NLP README. Set `MINDFUL_HOSPITAL_CACHE_ENABLED=true` to use Redis. The backend development guide covers administrator bootstrap and doctor approval. Keep runtime credentials in private configuration and the model cache outside the build contexts.
+
+Open **`http://localhost:5173`**. If that port is occupied, set `MINDFUL_WEB_PORT` for the frontend Compose project and set `MINDFUL_BROWSER_ORIGIN` in the WebRTC project to the matching `http://localhost:<port>`. The container build sets `VITE_API_BASE_URL=/api` and uses same-origin Socket.IO with `VITE_CHAT_PATH=/chat/socket.io` and `VITE_SIGNALING_PATH=/signaling/socket.io`. These are browser paths. The following service names resolve only on Docker networks:
+
+| Browser path | Docker destination |
+| --- | --- |
+| `/api/`, `/uploads/` | `backend:8080` |
+| `/chat/socket.io/` | `mindful-chat:8001/socket.io/` |
+| `/signaling/socket.io/` | `mindful-signaling:8000/socket.io/` |
+| Spring inference calls | `nlp:5001/predict`, reachable by Spring |
+
+Only Nginx publishes a host port. The database and Redis stay on the backend project’s private network. Health checks cover each listener and the existing Spring, MySQL, Redis, and NLP readiness probes. Nginx refreshes upstream addresses using Docker DNS. Keep one active service per alias on the shared network.
+
+Stop each project independently with `docker compose down`, using the same files and profiles as startup. This preserves the shared network, named volumes, and host model cache. Stopping one upstream temporarily affects only the workflows that need it.
+
+This configuration is for a loopback deployment. A non-local deployment needs HTTPS/WSS and matching allowed origins. WebRTC media travels between browsers, and some networks require TURN. The Docker setup supplies no TURN relay.
+
 ## Authentication
 
 Visit `/register` to create a patient or doctor account, then use `/login`. New doctor accounts require backend administrator approval. Patients land at `/patient` and approved doctors at `/doctor`.
