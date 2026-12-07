@@ -6,7 +6,8 @@ const variants = cva(
   {
     variants: {
       variant: {
-        default: 'bg-primary text-primary-foreground hover:bg-primary/90',
+        default: 'bg-primary text-primary-foreground hover:bg-primary-hover',
+        secondary: "bg-secondary text-secondary-foreground hover:bg-accent hover:text-accent-foreground",
         ghost: 'hover:bg-accent hover:text-accent-foreground',
       },
     },

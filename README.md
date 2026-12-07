@@ -1,6 +1,12 @@
 # Mindful frontend
 
-Mindful is a university portfolio project for mental wellbeing and community support. The frontend currently provides the application shell and routing.
+Mindful is a university portfolio project for mental wellbeing and community support.
+
+The design system includes a community-focused public shell, reusable community and professional layouts, and light, dark, and system themes. The theme selector saves your choice in this browser and defaults to your system preference. Inter and Plus Jakarta Sans are served with the app.
+
+- `/preview/community` shows a fictional discussion feed and group discovery.
+- `/preview/professional` shows a fictional practice overview, schedule, and follow-ups.
+- `/preview` and `/preview/dashboard` redirect to the corresponding new previews.
 
 ## Run locally
 

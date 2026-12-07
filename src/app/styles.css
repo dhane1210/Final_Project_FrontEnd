@@ -1,16 +1,91 @@
 @import "tailwindcss";
 
-/* Neutral defaults for the foundation shell. */
+@font-face {
+  font-family: "Inter Variable";
+  src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Plus Jakarta Sans Variable";
+  src: url("@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+}
+
 :root {
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  color-scheme: light;
+  --background: #f5f6fa;
+  --foreground: #1e293b;
+  --card: #ffffff;
+  --brand: #6366f1;
+  --primary: #4f46e5;
+  --primary-foreground: #ffffff;
+  --primary-hover: #4338ca;
+  --secondary: #e8e4fa;
+  --secondary-foreground: #1e293b;
+  --accent: #e0eafb;
+  --accent-foreground: #1e293b;
+  --muted: #edf0f7;
+  --muted-foreground: #475569;
+  --border: #dce2ee;
+  --input: #64748b;
+  --ring: #4f46e5;
+  --destructive: #a43142;
+  --radius: 0.5rem;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #111827;
+  --foreground: #f1f5f9;
+  --card: #1e293b;
+  --brand: #818cf8;
+  --primary: #818cf8;
+  --primary-foreground: #111827;
+  --primary-hover: #a5b4fc;
+  --secondary: #37304f;
+  --secondary-foreground: #f1f5f9;
+  --accent: #283652;
+  --accent-foreground: #f1f5f9;
+  --muted: #253248;
+  --muted-foreground: #b6c3d6;
+  --border: #40516b;
+  --input: #8494ae;
+  --ring: #818cf8;
+  --destructive: #ffa7af;
 }
 
 @theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
+  --color-brand: var(--brand);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+  --radius-md: var(--radius);
+  --radius-xl: calc(var(--radius) * 2);
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-heading: "Plus Jakarta Sans Variable", system-ui, sans-serif;
+}
+
+@layer base {
+  body { @apply bg-background text-foreground font-sans; }
+  h1, h2, h3 { @apply font-heading; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-ring; }
 }
