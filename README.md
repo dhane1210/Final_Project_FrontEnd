@@ -29,3 +29,9 @@ Visit `/register` to create a patient or doctor account, then use `/login`. New 
 The JWT lives in tab-scoped session storage for reloads. Spring validates it through `/api/users/me` before protected content opens. Signing out clears the token and query cache. An expired or rejected session requires another sign-in.
 
 Run `npm test` for the focused auth suite. For live checks, use the backend development guide's isolated synthetic demo setup and run Vite at `http://localhost:5173` with the API URL pointing to Spring. Use fresh synthetic accounts for registration and the approved demo doctor for the professional route.
+
+## Patient workspace
+
+`/patient` shows joined communities, upcoming pending or confirmed appointments, and upcoming meetings from joined groups. `/patient/profile` reads your account details from Spring and is read-only.
+
+Spring sends appointment times as timezone-free wall-clock values. The dashboard assumes the browser and scheduling timezone agree when deciding whether an appointment is upcoming. Meeting timestamps include a time reference and are displayed in the browser's local timezone.

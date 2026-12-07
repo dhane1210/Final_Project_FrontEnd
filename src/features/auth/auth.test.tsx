@@ -143,7 +143,11 @@ it('clears a restored token rejected by Spring', async () => {
 
 it('preserves sessions on forbidden requests but clears current sessions on 401', async () => {
   sessionStorage.setItem(storageKey, fakeToken())
-  respond((config) => config.url === '/users/me' ? patient : reject(config, config.url === '/forbidden' ? 403 : 401))
+  respond((config) => {
+    if (config.url === '/users/me') return patient
+    if (config.url === '/communities/joined' || config.url === '/appointments/mine') return []
+    return reject(config, config.url === '/forbidden' ? 403 : 401)
+  })
   const queries = open('/patient')
   await screen.findByRole('heading', { name: 'Your Mindful community' })
   queries.setQueryData(['account'], 'private')

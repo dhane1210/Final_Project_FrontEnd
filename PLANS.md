@@ -6,4 +6,6 @@
   Production build, lint, browser routing, theme behavior, keyboard disclosure, and token contrast verified.
 - **8.4 Authentication** — patient and doctor registration, Spring-validated sessions, and role-protected landing pages.
   Focused auth tests and isolated Spring browser verification cover session restoration, approval feedback, role routing, and logout.
+- **8.5 Patient workspace** — community dashboard, read-only profile, appointment and meeting summaries.
+  All 14 frontend tests, build, and lint passed. Browser checks against isolated Spring and MySQL verified seeded and fresh patients, the read-only profile, and the doctor route guard.
 - Later tasks will connect user and doctor workflows to Spring.
