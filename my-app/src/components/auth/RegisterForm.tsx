@@ -1,48 +1,70 @@
 import {
-    Button,
-    FormControl,
-    FormLabel,
-    Input,
-    Stack,
-  } from "@chakra-ui/react";
-  import { useState } from "react";
-  
-  const RegisterForm = () => {
-    const [form, setForm] = useState({
-      username: "",
-      email: "",
-      password: ""
-    });
-  
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-      setForm({ ...form, [e.target.name]: e.target.value });
-    };
-  
-    const handleRegister = () => {
-      // Replace with actual API call
-      console.log("Registering user", form);
-    };
-  
-    return (
-      <Stack spacing={4}>
-        <FormControl id="username">
-          <FormLabel>Username</FormLabel>
-          <Input name="username" value={form.username} onChange={handleChange} />
-        </FormControl>
-  
-        <FormControl id="email">
-          <FormLabel>Email</FormLabel>
-          <Input type="email" name="email" value={form.email} onChange={handleChange} />
-        </FormControl>
-  
-        <FormControl id="password">
-          <FormLabel>Password</FormLabel>
-          <Input type="password" name="password" value={form.password} onChange={handleChange} />
-        </FormControl>
-  
-        <Button colorScheme="teal" onClick={handleRegister}>Register</Button>
-      </Stack>
-    );
+  Button,
+  FormControl,
+  FormLabel,
+  Input,
+  Select,
+  Stack,
+  useToast,
+} from "@chakra-ui/react";
+import { useState } from "react";
+import { register } from "../../hooks/useAuth";
+
+const RegisterForm = () => {
+  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [role, setRole] = useState("USER");
+  const toast = useToast();
+
+  const handleSubmit = async (e: any) => {
+    e.preventDefault();
+    try {
+      await register(username, email, password, role);
+      toast({
+        title: "Registered successfully.",
+        description: "You can now login.",
+        status: "success",
+        duration: 3000,
+        isClosable: true,
+      });
+    } catch (err: any) {
+      toast({
+        title: "Registration failed.",
+        description: err.response?.data?.message || "Something went wrong",
+        status: "error",
+        duration: 3000,
+        isClosable: true,
+      });
+    }
   };
-  
-  export default RegisterForm;
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <Stack spacing={4}>
+        <FormControl>
+          <FormLabel>Username</FormLabel>
+          <Input value={username} onChange={(e) => setUsername(e.target.value)} />
+        </FormControl>
+        <FormControl>
+          <FormLabel>Email</FormLabel>
+          <Input value={email} onChange={(e) => setEmail(e.target.value)} />
+        </FormControl>
+        <FormControl>
+          <FormLabel>Password</FormLabel>
+          <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
+        </FormControl>
+        <FormControl>
+          <FormLabel>Role</FormLabel>
+          <Select value={role} onChange={(e) => setRole(e.target.value)}>
+            <option value="USER">Patient</option>
+            <option value="DOCTOR">Doctor</option>
+          </Select>
+        </FormControl>
+        <Button colorScheme="teal" type="submit">Register</Button>
+      </Stack>
+    </form>
+  );
+};
+
+export default RegisterForm;

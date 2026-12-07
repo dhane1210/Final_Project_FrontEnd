@@ -1,39 +1,75 @@
 import {
-    Button,
-    FormControl,
-    FormLabel,
-    Input,
-    Stack,
-  } from "@chakra-ui/react";
-  import { useState } from "react";
+  Button,
+  FormControl,
+  FormLabel,
+  Input,
+  Stack,
+  useToast,
+} from "@chakra-ui/react";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { login } from "../../hooks/useAuth";
+
+const LoginForm = () => {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const toast = useToast();
+  const navigate = useNavigate();
+
+  const handleSubmit = async (e: any) => {
+    e.preventDefault();
+    try {
+      const res = await login(email, password); // already returns response.data
   
-  const LoginForm = () => {
-    const [form, setForm] = useState({ email: "", password: "" });
+      const role = res.user.role;
   
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-      setForm({ ...form, [e.target.name]: e.target.value });
-    };
+      localStorage.setItem("token", res.token); // Save token
+      toast({
+        title: "Login successful.",
+        status: "success",
+        duration: 3000,
+        isClosable: true,
+      });
   
-    const handleLogin = () => {
-      // Replace with actual API call
-      console.log("Logging in with", form);
-    };
-  
-    return (
-      <Stack spacing={4}>
-        <FormControl id="email">
-          <FormLabel>Email</FormLabel>
-          <Input type="email" name="email" value={form.email} onChange={handleChange} />
-        </FormControl>
-  
-        <FormControl id="password">
-          <FormLabel>Password</FormLabel>
-          <Input type="password" name="password" value={form.password} onChange={handleChange} />
-        </FormControl>
-  
-        <Button colorScheme="teal" onClick={handleLogin}>Login</Button>
-      </Stack>
-    );
+      if (role === "DOCTOR") {
+        navigate("/doctor");
+      } else {
+        navigate("/userdashboard");
+      }
+    } catch (err: any) {
+      toast({
+        title: "Login failed.",
+        description: err.response?.data?.message || "Check credentials",
+        status: "error",
+        duration: 3000,
+        isClosable: true,
+      });
+    }
   };
   
-  export default LoginForm;
+  
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <Stack spacing={4}>
+        <FormControl>
+          <FormLabel>Email</FormLabel>
+          <Input value={email} onChange={(e) => setEmail(e.target.value)} />
+        </FormControl>
+        <FormControl>
+          <FormLabel>Password</FormLabel>
+          <Input
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+        </FormControl>
+        <Button colorScheme="teal" type="submit">
+          Login
+        </Button>
+      </Stack>
+    </form>
+  );
+};
+
+export default LoginForm;
