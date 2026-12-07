@@ -26,6 +26,7 @@ export function landingFor(role: Account['role']) {
 
 export const AuthContext = createContext<{
   account: Account | null
+  sessionToken: string | null
   status: 'checking' | 'offline' | 'ready'
   expired: boolean
   signIn: (credentials: Credentials) => Promise<Account>

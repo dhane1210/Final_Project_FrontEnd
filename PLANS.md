@@ -26,4 +26,6 @@
   All 57 frontend tests, build, and lint passed. The existing Spring integration test verified caller ownership and stored results in disposable MySQL.
 - **8.9.2 MentalBERT analysis** — private, author-only analysis for eligible community posts and articles, with saved snapshots and manual retry.
   All 63 frontend tests, build, and lint passed. Production browser checks against isolated Spring, MySQL, and the pinned model verified real predictions, saved results after reload, access isolation, and recovery after an NLP outage.
+- **8.10.1 Community chat** — shared patient and doctor chat using the restored standalone Socket.IO service and Spring history.
+  All 70 frontend tests, build, and lint passed. Two separate production browser sessions against Spring and disposable MySQL verified bidirectional delivery, history after reload, deduplication, catch-up after a service restart, and revocation while connected.
 - Later tasks will connect user and doctor workflows to Spring.

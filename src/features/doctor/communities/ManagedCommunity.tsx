@@ -1,12 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, BookOpen, UsersRound } from 'lucide-react'
+import { ArrowLeft, BookOpen, MessageCircle, UsersRound } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { apiClient } from '@/shared/api/client'
 import { buttonVariants } from '@/shared/ui/button-variants'
 import { CommunityBlogs } from '@/features/community/blogs/CommunityBlogs'
 import { blogDirectoryPath, blogsQuery } from '@/features/community/blogs/blog-api'
-import { communityDetail, communityDirectory } from '@/features/community/community-api'
+import { communityDetail, communityDirectory, communityPath } from '@/features/community/community-api'
 import { DiscussionFeed } from '@/features/community/discussion/DiscussionFeed'
 import { postsQuery } from '@/features/community/discussion/discussion-api'
 import { communityMeetings, joinedCommunities } from '@/features/patient/patient-api'
@@ -48,9 +48,14 @@ function OwnedCommunity({ accountId, id, blogs }: { accountId: number; id: numbe
         <h2 className="text-2xl font-bold wrap-anywhere">{group.data.name}</h2>
         {group.data.description && <p className="max-w-prose text-sm wrap-anywhere">{group.data.description}</p>}
         {group.data.topicTag && <p className="text-sm font-semibold wrap-anywhere">{group.data.topicTag}</p>}
-        <Link to={blogDirectoryPath(id, 'doctor')} className={buttonVariants({ variant: 'secondary' })}>
-          <BookOpen aria-hidden="true" /> Blogs
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link to={blogDirectoryPath(id, 'doctor')} className={buttonVariants({ variant: 'secondary' })}>
+            <BookOpen aria-hidden="true" /> Blogs
+          </Link>
+          <Link to={`${communityPath(id, 'doctor')}/chat`} className={buttonVariants({ variant: 'secondary' })}>
+            <MessageCircle aria-hidden="true" /> Chat
+          </Link>
+        </div>
       </header>
       <MemberRoster accountId={accountId} id={id} />
       <DiscussionFeed accountId={accountId} communityId={id} mayInteract />

@@ -48,6 +48,16 @@ Anonymous posts display as **Anonymous**. The frontend remembers only the IDs of
 
 Post images accept JPEG and PNG up to the backend's default 5 MiB limit. Existing images can be replaced. Leaving the file field blank preserves the image on edit. Protected images are fetched with the active session from the configured backend origin. Spring may reject post deletion when comments or reactions reference it.
 
+## Community chat
+
+Open **Chat** from a joined community or a community you manage. Patient chat uses `/patient/communities/:communityId/chat` and doctor chat uses `/doctor/communities/:communityId/chat`. Spring authorizes room access and saves messages. The standalone Socket.IO service handles live delivery. The frontend reloads Spring history on reconnect and reconciles it with live messages by persisted ID.
+
+With Spring running, start the service from the separate `WebRTC` checkout with `npm --prefix webrtc-group/server run start:chat`. The frontend defaults to `VITE_CHAT_SERVER=http://127.0.0.1:8001`. Use `http://localhost:5173` for the frontend or configure the chat service’s `CHAT_ALLOWED_ORIGIN` to match the exact frontend origin. For deployed frontends, configure an HTTPS chat URL. See the WebRTC repository’s `PLANS.md` for service configuration.
+
+Messages support up to 1,000 Unicode code points. Drafts stay in memory while the room is open and survive reconnects and ordinary send failures. If delivery is uncertain, check the refreshed history before manually sending again. The frontend clears chat data when leaving the room or signing out. Spring and the chat service stop further delivery and writes after membership is revoked. The chat view clears prior messages when it learns access was denied.
+
+Spring can return HTTP 401 for a denied room even when the account session is still valid. Mindful checks `/api/users/me` before ending the login in that case.
+
 ## Community blogs
 
 Open **Blogs** from a community to browse at `/patient/communities/:communityId/blogs`. Individual articles open at `/patient/communities/:communityId/blogs/:blogId`. Spring allows joined members and the community creator to publish. Article titles are limited to 200 characters and article content to 255 UTF-8 bytes. The composer shows the byte count and preserves drafts after failed submissions.

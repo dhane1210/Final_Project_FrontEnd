@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, BookOpen, UsersRound } from 'lucide-react'
+import { ArrowLeft, BookOpen, MessageCircle, UsersRound } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { apiClient } from '@/shared/api/client'
 import { buttonVariants } from '@/shared/ui/button-variants'
@@ -7,7 +7,7 @@ import { joinedCommunities } from '@/features/patient/patient-api'
 import { PatientState } from '@/features/patient/PatientState'
 import { blogDirectoryPath } from './blogs/blog-api'
 import { DiscussionFeed } from './discussion/DiscussionFeed'
-import { communityCreator, communityDetail } from './community-api'
+import { communityCreator, communityDetail, communityPath } from './community-api'
 
 export function CommunityDetail({ accountId }: { accountId: number }) {
   const { communityId = '' } = useParams()
@@ -37,6 +37,7 @@ function CommunityInfo({ accountId, id }: { accountId: number; id: number }) {
   const membership = joinedCommunities(accountId)
   const joined = useQuery({ ...membership, enabled: !!group })
   const isMember = joined.data?.some(community => community.id === id)
+  const mayInteract = ownerId === accountId || (!joined.isError && isMember === true)
   const join = useMutation({
     mutationFn: () => apiClient.post(`/communities/${id}/join`),
     onSettled: () => client.invalidateQueries({ queryKey: membership.queryKey, exact: true }),
@@ -59,9 +60,14 @@ function CommunityInfo({ accountId, id }: { accountId: number; id: number }) {
           : creator.data && <p className="text-sm">Created by {creator.data.user.username}</p>}
       </header>
       <div className="space-y-4 p-5 sm:p-7">
-        <Link to={blogDirectoryPath(id)} className={buttonVariants({ variant: 'secondary' })}>
-          <BookOpen aria-hidden="true" /> Blogs
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link to={blogDirectoryPath(id)} className={buttonVariants({ variant: 'secondary' })}>
+            <BookOpen aria-hidden="true" /> Blogs
+          </Link>
+          {mayInteract && <Link to={`${communityPath(id)}/chat`} className={buttonVariants({ variant: 'secondary' })}>
+            <MessageCircle aria-hidden="true" /> Chat
+          </Link>}
+        </div>
         {group.description && <p className="max-w-prose leading-relaxed text-muted-foreground">{group.description}</p>}
         {joined.isPending ? <PatientState state="loading" title="Membership" description="Checking whether you’ve joined this community." />
           : joined.isError ? <PatientState state="error" title="Membership" description="Could not verify your membership." retry={joined.refetch} />
@@ -77,8 +83,7 @@ function CommunityInfo({ accountId, id }: { accountId: number; id: number }) {
           </>}
       </div>
     </article>
-    <DiscussionFeed accountId={accountId} communityId={id}
-      mayInteract={ownerId === accountId || (!joined.isError && isMember === true)} />
+    <DiscussionFeed accountId={accountId} communityId={id} mayInteract={mayInteract} />
     </>
   )
 }
