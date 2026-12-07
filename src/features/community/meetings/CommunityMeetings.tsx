@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowLeft, CalendarDays, Video } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { lazy, Suspense, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '@/features/auth/auth'
 import { communityMeetings, displayTime, joinedCommunities } from '@/features/patient/patient-api'
@@ -8,7 +8,8 @@ import { PatientState } from '@/features/patient/PatientState'
 import { buttonVariants } from '@/shared/ui/button-variants'
 import { communityDetail, communityPath, type CommunityWorkspace } from '../community-api'
 import { meetingDetail, meetingList, meetingsPath, scheduleMeeting, uuid, type MeetingInput } from './meeting-api'
-import { MeetingRoom } from './MeetingRoom'
+
+const MeetingRoom = lazy(() => import('./MeetingRoom').then(({ MeetingRoom }) => ({ default: MeetingRoom })))
 
 export function CommunityMeetings({ accountId, workspace }: { accountId: number; workspace: CommunityWorkspace }) {
   const { communityId = '', meetingId } = useParams()
@@ -155,7 +156,9 @@ function MeetingDetail({ accountId, id, room, workspace }: { accountId: number; 
       <p className="text-sm">Hosted by {meeting.hostName}</p>
       {meeting.description && <p className="max-w-prose text-sm whitespace-pre-wrap">{meeting.description}</p>}
     </header>
-    {meeting.isActive && sessionToken ? <MeetingRoom meeting={meeting} accountId={accountId} token={sessionToken} />
+    {meeting.isActive && sessionToken ? <Suspense fallback={<PatientState state="loading" title="Meeting room" description="Preparing meeting controls." />}>
+      <MeetingRoom meeting={meeting} accountId={accountId} token={sessionToken} />
+    </Suspense>
       : <PatientState state="empty" title="Meeting unavailable" description="This meeting is currently closed." />}
   </>
 }

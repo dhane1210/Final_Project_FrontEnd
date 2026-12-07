@@ -20,7 +20,19 @@ Copy `.env.example` to `.env.local` to override the Spring API URL. It defaults 
 
 Use `npm run lint` and `npm run build` for verification, then `npm run preview` to serve the production build locally. Configure SPA fallback to `index.html` when deploying.
 
-The original university frontend is available at the `university-original` Git tag.
+The original university frontend is available at the `university-original` Git tag. The checked-in `my-app.zip` is the original recovery archive.
+
+### Production bundle
+
+The workspace shell and portfolio previews load when their routes open. The meeting directory loads without the WebRTC room or Socket.IO. Those assets load when an eligible meeting room opens.
+
+| JavaScript size | Before | After |
+| --- | ---: | ---: |
+| Initial entry, minified | 505.40 kB | 493.83 kB |
+| Initial entry, gzip | 159.05 kB | 156.13 kB |
+| Total emitted JavaScript, minified | 739.69 kB | 743.12 kB |
+
+The build is below Vite’s existing 500 kB chunk warning threshold. Rollup still reports two misplaced annotation markers in comments from the pinned Zod dependency. It drops those markers and completes the build. The dependency versions are unchanged.
 
 ## Authentication
 
