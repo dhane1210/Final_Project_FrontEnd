@@ -27,6 +27,7 @@ export function App() {
         <Route path="patient/communities/:communityId/blogs/:blogId" element={<AccountLanding role="USER" community="blogs" />} />
         <Route path="patient/appointments" element={<AccountLanding role="USER" patientAppointments="history" />} />
         <Route path="patient/appointments/book" element={<AccountLanding role="USER" patientAppointments="booking" />} />
+        <Route path="patient/assessments" element={<AccountLanding role="USER" assessments />} />
         <Route path="patient/profile" element={<AccountLanding role="USER" profile />} />
         <Route path="doctor" element={<AccountLanding role="DOCTOR" />} />
         <Route path="doctor/communities" element={<AccountLanding role="DOCTOR" community="directory" />} />

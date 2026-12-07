@@ -79,3 +79,9 @@ Slot inputs and appointment times use timezone-free local wall-clock values. The
 `/patient/appointments` shows appointment history and current statuses from Spring. From there, **Book an appointment** opens a search for approved doctors with future availability. Choose a hospital and time, then review and submit. New requests are pending until the assigned doctor confirms them. Spring does not expose patient self-service cancellation. The history shows cancellations made by the doctor.
 
 Slot and appointment times are timezone-free wall-clock values, and the browser and scheduling timezone are assumed to agree. Booking sends the selected slot ID so Spring can determine the scheduled time and reject stale or concurrently booked slots. Failed submissions retain the reason draft.
+
+## Wellbeing assessments
+
+The patient **Wellbeing assessments** page at `/patient/assessments` reports that assessments are currently unavailable. The original frontend history contains a teaser and mock summary, with no recoverable questionnaire or scoring key. Questionnaire delivery, scoring, result display, and history are deferred.
+
+Spring's authenticated `POST /api/quiz/submit` requires the caller's own `userId`, stores the supplied score and server-generated timestamp, and returns a submission acknowledgement. It exposes no questionnaire or history endpoint.

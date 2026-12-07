@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { Navigate } from 'react-router-dom'
 import { CommunityLayout } from '@/app/layouts/CommunityLayout'
 import { ProfessionalLayout } from '@/app/layouts/ProfessionalLayout'
+import { AssessmentAvailability } from '@/features/patient/AssessmentAvailability'
 import { StateMessage } from '@/shared/ui/StateMessage'
 import { buttonVariants } from '@/shared/ui/button-variants'
 import { SessionCheck } from './SessionCheck'
@@ -27,7 +28,7 @@ const DoctorAppointments = lazy(() => import('@/features/doctor/scheduling/Docto
 const BookingPage = lazy(() => import('@/features/patient/appointments/BookingPage').then(({ BookingPage }) => ({ default: BookingPage })))
 const AppointmentHistory = lazy(() => import('@/features/patient/appointments/AppointmentHistory').then(({ AppointmentHistory }) => ({ default: AppointmentHistory })))
 
-export function AccountLanding({ role, profile = false, community, scheduling, patientAppointments }: { role: 'USER' | 'DOCTOR'; profile?: boolean; community?: 'directory' | 'detail' | 'blogs'; scheduling?: 'availability' | 'appointments'; patientAppointments?: 'history' | 'booking' }) {
+export function AccountLanding({ role, profile = false, community, scheduling, patientAppointments, assessments = false }: { role: 'USER' | 'DOCTOR'; profile?: boolean; community?: 'directory' | 'detail' | 'blogs'; scheduling?: 'availability' | 'appointments'; patientAppointments?: 'history' | 'booking'; assessments?: boolean }) {
   const { account, status, signOut } = useAuth()
   if (status !== 'ready') return <SessionCheck />
   if (!account) return <Navigate to="/login" replace />
@@ -36,7 +37,10 @@ export function AccountLanding({ role, profile = false, community, scheduling, p
   const items = [{ label: 'Overview', to: landingFor(role) }]
   items.push({ label: 'Communities', to: role === 'DOCTOR' ? '/doctor/communities' : '/patient/communities' })
   if (role === 'DOCTOR') items.push({ label: 'Scheduling', to: '/doctor/scheduling' }, { label: 'Appointments', to: '/doctor/appointments' })
-  else items.push({ label: 'Appointments', to: '/patient/appointments' })
+  else items.push(
+    { label: 'Appointments', to: '/patient/appointments' },
+    { label: 'Wellbeing assessments', to: '/patient/assessments' },
+  )
   items.push({ label: 'Profile', to: role === 'DOCTOR' ? '/doctor/profile' : '/patient/profile' })
 
   const logoutButton = <button type="button" className={buttonVariants({ variant: 'secondary' })} onClick={signOut}>Sign out</button>
@@ -57,7 +61,8 @@ export function AccountLanding({ role, profile = false, community, scheduling, p
   ) : (
     <CommunityLayout items={items}>
       <Suspense fallback={<StateMessage state="loading" title="Loading workspace" description="Preparing your patient view." />}>
-        {patientAppointments === 'booking' ? <BookingPage key={account.id} accountId={account.id} />
+        {assessments ? <AssessmentAvailability />
+          : patientAppointments === 'booking' ? <BookingPage key={account.id} accountId={account.id} />
           : patientAppointments ? <AppointmentHistory key={account.id} accountId={account.id} />
           : community === 'directory' ? <CommunityDirectory key={account.id} accountId={account.id} />
           : community === 'detail' ? <CommunityDetail key={account.id} accountId={account.id} />

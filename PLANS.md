@@ -22,4 +22,6 @@
   All 48 frontend tests, build, and lint passed. Production browser checks against Spring covered hospital changes, slot conflicts, status changes with notes preserved, and access isolation.
 - **8.8.2 Patient appointments** — doctor discovery, hospital and slot selection, booking review, and status history.
   All 54 frontend tests, build, and lint passed. Production browser checks against Spring verified pending booking, history, doctor cancellation, released availability, and competing-booking draft retention.
+- **8.9.1 Wellbeing assessments** — patient availability page. Questionnaire, scoring, results, and history are deferred.
+  All 57 frontend tests, build, and lint passed. The existing Spring integration test verified caller ownership and stored results in disposable MySQL.
 - Later tasks will connect user and doctor workflows to Spring.
