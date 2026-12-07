@@ -7,7 +7,7 @@ export const communitySchema = z.object({
   id: z.number(), name: z.string(), description: z.string().nullish(), topicTag: z.string().nullish(),
 })
 
-const appointment = z.object({
+export const patientAppointment = z.object({
   id: z.number(), doctorName: z.string().nullish(), scheduledAt: z.string(),
   hospital: z.object({ name: z.string() }).nullish(),
   status: z.enum(['PENDING', 'CONFIRMED', 'COMPLETED', 'CANCELLED', 'NO_SHOW']),
@@ -32,7 +32,7 @@ export function patientQuery<T>(accountId: number, key: readonly (string | numbe
 }
 
 export const joinedCommunities = (id: number) => patientQuery(id, ['communities'], '/communities/joined', z.array(communitySchema))
-export const appointments = (id: number) => patientQuery(id, ['appointments'], '/appointments/mine', z.array(appointment))
+export const appointments = (id: number) => patientQuery(id, ['appointments'], '/appointments/mine', z.array(patientAppointment))
 export const communityMeetings = (id: number, communityId: number) =>
   patientQuery(id, ['meetings', communityId], `/meetings/community/${communityId}`, z.array(meeting))
 export const patientProfile = (id: number) =>

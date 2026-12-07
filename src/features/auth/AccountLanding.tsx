@@ -24,7 +24,10 @@ const ManagedCommunity = lazy(() => import('@/features/doctor/communities/Manage
 const DoctorScheduling = lazy(() => import('@/features/doctor/scheduling/DoctorScheduling').then(({ DoctorScheduling }) => ({ default: DoctorScheduling })))
 const DoctorAppointments = lazy(() => import('@/features/doctor/scheduling/DoctorAppointments').then(({ DoctorAppointments }) => ({ default: DoctorAppointments })))
 
-export function AccountLanding({ role, profile = false, community, scheduling }: { role: 'USER' | 'DOCTOR'; profile?: boolean; community?: 'directory' | 'detail' | 'blogs'; scheduling?: 'availability' | 'appointments' }) {
+const BookingPage = lazy(() => import('@/features/patient/appointments/BookingPage').then(({ BookingPage }) => ({ default: BookingPage })))
+const AppointmentHistory = lazy(() => import('@/features/patient/appointments/AppointmentHistory').then(({ AppointmentHistory }) => ({ default: AppointmentHistory })))
+
+export function AccountLanding({ role, profile = false, community, scheduling, patientAppointments }: { role: 'USER' | 'DOCTOR'; profile?: boolean; community?: 'directory' | 'detail' | 'blogs'; scheduling?: 'availability' | 'appointments'; patientAppointments?: 'history' | 'booking' }) {
   const { account, status, signOut } = useAuth()
   if (status !== 'ready') return <SessionCheck />
   if (!account) return <Navigate to="/login" replace />
@@ -33,6 +36,7 @@ export function AccountLanding({ role, profile = false, community, scheduling }:
   const items = [{ label: 'Overview', to: landingFor(role) }]
   items.push({ label: 'Communities', to: role === 'DOCTOR' ? '/doctor/communities' : '/patient/communities' })
   if (role === 'DOCTOR') items.push({ label: 'Scheduling', to: '/doctor/scheduling' }, { label: 'Appointments', to: '/doctor/appointments' })
+  else items.push({ label: 'Appointments', to: '/patient/appointments' })
   items.push({ label: 'Profile', to: role === 'DOCTOR' ? '/doctor/profile' : '/patient/profile' })
 
   const logoutButton = <button type="button" className={buttonVariants({ variant: 'secondary' })} onClick={signOut}>Sign out</button>
@@ -53,7 +57,9 @@ export function AccountLanding({ role, profile = false, community, scheduling }:
   ) : (
     <CommunityLayout items={items}>
       <Suspense fallback={<StateMessage state="loading" title="Loading workspace" description="Preparing your patient view." />}>
-        {community === 'directory' ? <CommunityDirectory key={account.id} accountId={account.id} />
+        {patientAppointments === 'booking' ? <BookingPage key={account.id} accountId={account.id} />
+          : patientAppointments ? <AppointmentHistory key={account.id} accountId={account.id} />
+          : community === 'directory' ? <CommunityDirectory key={account.id} accountId={account.id} />
           : community === 'detail' ? <CommunityDetail key={account.id} accountId={account.id} />
           : community === 'blogs' ? <CommunityBlogs key={account.id} accountId={account.id} />
           : profile ? <PatientProfile accountId={account.id} />

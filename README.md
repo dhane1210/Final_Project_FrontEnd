@@ -73,3 +73,9 @@ Spring exposes community creation and deletion. Community editing has no API, an
 Slot inputs and appointment times use timezone-free local wall-clock values. The browser and the scheduling timezone are assumed to agree. Times are sent as entered, without a UTC conversion.
 
 `/doctor/appointments` filters by status and offers only supported transitions. Completion or no-show requires a confirmed appointment whose slot has ended. Spring makes that timing decision because the appointment response has no slot end time. The directory displays patient names and keeps existing notes intact during status updates.
+
+### Patient appointments
+
+`/patient/appointments` shows appointment history and current statuses from Spring. From there, **Book an appointment** opens a search for approved doctors with future availability. Choose a hospital and time, then review and submit. New requests are pending until the assigned doctor confirms them. Spring does not expose patient self-service cancellation. The history shows cancellations made by the doctor.
+
+Slot and appointment times are timezone-free wall-clock values, and the browser and scheduling timezone are assumed to agree. Booking sends the selected slot ID so Spring can determine the scheduled time and reject stale or concurrently booked slots. Failed submissions retain the reason draft.

@@ -4,6 +4,7 @@ import { communityPath } from '@/features/community/community-api'
 import { CalendarDays, HeartHandshake, UsersRound } from 'lucide-react'
 import type { Account } from '@/features/auth/auth'
 import { appointments, communityMeetings, displayTime, joinedCommunities } from './patient-api'
+import { appointmentHistoryPath } from './appointments/booking-api'
 import { PatientState } from './PatientState'
 
 const listClass = 'divide-y divide-border rounded-xl border border-border bg-card'
@@ -58,6 +59,7 @@ export function PatientDashboard({ account }: { account: Account }) {
             <h2 id="appointments" className="flex items-center gap-2 text-lg font-bold">
               <CalendarDays aria-hidden="true" className="size-5 text-primary" /> Upcoming appointments
             </h2>
+            <Link to={appointmentHistoryPath} className="inline-block text-sm font-semibold text-primary underline">View appointments</Link>
             {visits.isPending ? <PatientState state="loading" title="Appointments" description="Checking your schedule." />
               : visits.isError ? <PatientState state="error" title="Appointments" description="Your appointments could not be loaded." retry={visits.refetch} />
               : upcomingAppointments.length === 0 ? <PatientState state="empty" title="No upcoming appointments" description="Pending and confirmed appointments will appear here." />

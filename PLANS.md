@@ -20,4 +20,6 @@
   All 42 frontend tests, build, and lint passed. The production browser verified creation, roster removal, blocked and successful deletion, shared posts and blogs, and creator isolation against Spring.
 - **8.8.1 Doctor scheduling** — hospital associations, availability creation and removal, and appointment status management.
   All 48 frontend tests, build, and lint passed. Production browser checks against Spring covered hospital changes, slot conflicts, status changes with notes preserved, and access isolation.
+- **8.8.2 Patient appointments** — doctor discovery, hospital and slot selection, booking review, and status history.
+  All 54 frontend tests, build, and lint passed. Production browser checks against Spring verified pending booking, history, doctor cancellation, released availability, and competing-booking draft retention.
 - Later tasks will connect user and doctor workflows to Spring.
