@@ -15,6 +15,9 @@ const CommunityDetail = lazy(() => import('@/features/community/CommunityDetail'
 
 const CommunityBlogs = lazy(() => import('@/features/community/blogs/CommunityBlogs').then(({ CommunityBlogs }) => ({ default: CommunityBlogs })))
 
+const DoctorDashboard = lazy(() => import('@/features/doctor/DoctorDashboard').then(({ DoctorDashboard }) => ({ default: DoctorDashboard })))
+const DoctorProfile = lazy(() => import('@/features/doctor/DoctorProfile').then(({ DoctorProfile }) => ({ default: DoctorProfile })))
+
 export function AccountLanding({ role, profile = false, community }: { role: 'USER' | 'DOCTOR'; profile?: boolean; community?: 'directory' | 'detail' | 'blogs' }) {
   const { account, status, signOut } = useAuth()
   if (status !== 'ready') return <SessionCheck />
@@ -22,18 +25,17 @@ export function AccountLanding({ role, profile = false, community }: { role: 'US
   if (account.role !== role) return <Navigate to={landingFor(account.role)} replace />
 
   const items = [{ label: 'Overview', to: landingFor(role) }]
-  if (role === 'USER') items.push({ label: 'Communities', to: '/patient/communities' }, { label: 'Profile', to: '/patient/profile' })
+  if (role === 'USER') items.push({ label: 'Communities', to: '/patient/communities' })
+  items.push({ label: 'Profile', to: role === 'DOCTOR' ? '/doctor/profile' : '/patient/profile' })
 
   const logoutButton = <button type="button" className={buttonVariants({ variant: 'secondary' })} onClick={signOut}>Sign out</button>
-  const content = (
-    <section className="space-y-3 rounded-xl border border-border bg-card p-5">
-      <p className="font-semibold">Welcome, {account.username}.</p>
-      {logoutButton}
-    </section>
-  )
-
   return role === 'DOCTOR' ? (
-    <ProfessionalLayout heading="Doctor workspace" items={items}>{content}</ProfessionalLayout>
+    <ProfessionalLayout heading={profile ? 'Doctor profile' : 'Doctor workspace'} items={items}>
+      <Suspense fallback={<StateMessage state="loading" title="Loading workspace" description="Preparing your professional view." />}>
+        {profile ? <DoctorProfile key={account.id} accountId={account.id} /> : <DoctorDashboard key={account.id} account={account} />}
+      </Suspense>
+      {logoutButton}
+    </ProfessionalLayout>
   ) : (
     <CommunityLayout items={items}>
       <Suspense fallback={<StateMessage state="loading" title="Loading workspace" description="Preparing your patient view." />}>

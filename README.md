@@ -53,3 +53,9 @@ Post images accept JPEG and PNG up to the backend's default 5 MiB limit. Existin
 Open **Blogs** from a community to browse at `/patient/communities/:communityId/blogs`. Individual articles open at `/patient/communities/:communityId/blogs/:blogId`. Spring allows joined members and the community creator to publish. Article titles are limited to 200 characters and article content to 255 UTF-8 bytes. The composer shows the byte count and preserves drafts after failed submissions.
 
 Anonymous articles display as **Anonymous**. To show deletion controls after a reload, the frontend reads the authenticated ownership endpoint and caches only the returned article IDs. Spring verifies ownership on deletion. The current blog API has no editing, attachments, comments, or reactions.
+
+## Doctor workspace
+
+`/doctor` shows managed communities, community activity, the next three pending or confirmed appointments, and overall appointment counts. `/doctor/profile` shows read-only professional details and the doctor’s own badge and ranking metrics.
+
+**Memberships** counts all memberships across managed communities. **Unique community members** counts distinct member accounts across those communities, regardless of role. Overall appointment counts come from Spring and are separate from the upcoming schedule. The schedule omits patient details and uses the same timezone-free, browser-local wall-clock assumption as the patient dashboard.

@@ -14,4 +14,6 @@
   All 24 frontend tests, build, and lint passed. Browser checks against isolated Spring and MySQL covered anonymous ownership, protected image replacement, comments, reactions, deletion, and nonmember access.
 - **8.6.3 Community blogs** — article directory, reader, publishing, and author-only deletion. Spring now requires membership or creator access for community blog publication.
   All 30 frontend tests, build, lint, and the backend publishing regression passed. Production browser checks against Spring verified named and anonymous publication, ownership after reload, deletion, and outsider restrictions.
+- **8.7.1 Doctor workspace** — read-only professional dashboard and profile, managed communities, and appointment summaries.
+  All 35 frontend tests, build, and lint passed. Production browser checks against isolated Spring verified populated and empty doctor workspaces, profile navigation, appointment privacy, and role and account isolation.
 - Later tasks will connect user and doctor workflows to Spring.

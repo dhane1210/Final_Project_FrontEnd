@@ -27,6 +27,7 @@ export function App() {
         <Route path="patient/communities/:communityId/blogs/:blogId" element={<AccountLanding role="USER" community="blogs" />} />
         <Route path="patient/profile" element={<AccountLanding role="USER" profile />} />
         <Route path="doctor" element={<AccountLanding role="DOCTOR" />} />
+        <Route path="doctor/profile" element={<AccountLanding role="DOCTOR" profile />} />
         <Route path="unsupported-account" element={
           <section className="space-y-4">
             <h1 className="text-2xl font-bold">Account type unavailable</h1>
