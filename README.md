@@ -39,3 +39,11 @@ Spring sends appointment times as timezone-free wall-clock values. The dashboard
 ## Community discovery
 
 Patients can browse and filter groups at `/patient/communities` and open a group at `/patient/communities/:communityId`. Joining uses the signed-in account and updates the dashboard's joined list. The backend does not expose self-service leave. Community metadata comes from the public catalog, while roster access remains governed by Spring.
+
+## Community discussion
+
+Open a community to read its posts. Joined members and the creator can post, expand comment threads, reply, and react. Text bodies are limited to 255 UTF-8 bytes. The composer shows the byte count as you type.
+
+Anonymous posts display as **Anonymous**. The frontend remembers only the IDs of anonymous posts created in the current session so their creator can edit or delete them before reload or sign-out. Spring still verifies ownership on every write.
+
+Post images accept JPEG and PNG up to the backend's default 5 MiB limit. Existing images can be replaced. Leaving the file field blank preserves the image on edit. Protected images are fetched with the active session from the configured backend origin. Spring may reject post deletion when comments or reactions reference it.

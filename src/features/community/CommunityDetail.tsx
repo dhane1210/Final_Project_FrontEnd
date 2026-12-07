@@ -5,6 +5,7 @@ import { apiClient } from '@/shared/api/client'
 import { buttonVariants } from '@/shared/ui/button-variants'
 import { joinedCommunities } from '@/features/patient/patient-api'
 import { PatientState } from '@/features/patient/PatientState'
+import { DiscussionFeed } from './discussion/DiscussionFeed'
 import { communityCreator, communityDetail } from './community-api'
 
 export function CommunityDetail({ accountId }: { accountId: number }) {
@@ -45,6 +46,7 @@ function CommunityInfo({ accountId, id }: { accountId: number; id: number }) {
   if (!group) return null
 
   return (
+    <>
     <article className="overflow-hidden rounded-xl border border-border bg-card wrap-anywhere">
       <header className="space-y-3 bg-accent p-5 text-accent-foreground sm:p-7">
         <span className="grid size-12 place-items-center rounded-xl bg-secondary text-secondary-foreground">
@@ -71,5 +73,8 @@ function CommunityInfo({ accountId, id }: { accountId: number; id: number }) {
           </>}
       </div>
     </article>
+    <DiscussionFeed accountId={accountId} communityId={id}
+      mayInteract={ownerId === accountId || (!joined.isError && isMember === true)} />
+    </>
   )
 }
