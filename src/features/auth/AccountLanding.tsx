@@ -17,6 +17,8 @@ const CommunityDetail = lazy(() => import('@/features/community/CommunityDetail'
 const CommunityBlogs = lazy(() => import('@/features/community/blogs/CommunityBlogs').then(({ CommunityBlogs }) => ({ default: CommunityBlogs })))
 const CommunityChat = lazy(() => import('@/features/community/chat/CommunityChat').then(({ CommunityChat }) => ({ default: CommunityChat })))
 
+const CommunityMeetings = lazy(() => import('@/features/community/meetings/CommunityMeetings').then(({ CommunityMeetings }) => ({ default: CommunityMeetings })))
+
 const DoctorDashboard = lazy(() => import('@/features/doctor/DoctorDashboard').then(({ DoctorDashboard }) => ({ default: DoctorDashboard })))
 const DoctorProfile = lazy(() => import('@/features/doctor/DoctorProfile').then(({ DoctorProfile }) => ({ default: DoctorProfile })))
 
@@ -29,7 +31,7 @@ const DoctorAppointments = lazy(() => import('@/features/doctor/scheduling/Docto
 const BookingPage = lazy(() => import('@/features/patient/appointments/BookingPage').then(({ BookingPage }) => ({ default: BookingPage })))
 const AppointmentHistory = lazy(() => import('@/features/patient/appointments/AppointmentHistory').then(({ AppointmentHistory }) => ({ default: AppointmentHistory })))
 
-export function AccountLanding({ role, profile = false, community, scheduling, patientAppointments, assessments = false }: { role: 'USER' | 'DOCTOR'; profile?: boolean; community?: 'directory' | 'detail' | 'blogs' | 'chat'; scheduling?: 'availability' | 'appointments'; patientAppointments?: 'history' | 'booking'; assessments?: boolean }) {
+export function AccountLanding({ role, profile = false, community, scheduling, patientAppointments, assessments = false }: { role: 'USER' | 'DOCTOR'; profile?: boolean; community?: 'directory' | 'detail' | 'blogs' | 'chat' | 'meetings'; scheduling?: 'availability' | 'appointments'; patientAppointments?: 'history' | 'booking'; assessments?: boolean }) {
   const { account, status, signOut } = useAuth()
   if (status !== 'ready') return <SessionCheck />
   if (!account) return <Navigate to="/login" replace />
@@ -54,6 +56,7 @@ export function AccountLanding({ role, profile = false, community, scheduling, p
           : scheduling === 'appointments' ? <DoctorAppointments key={account.id} accountId={account.id} />
           : community === 'directory' ? <ManagedDirectory key={account.id} accountId={account.id} />
           : community === 'chat' ? <CommunityChat key={account.id} accountId={account.id} workspace="doctor" />
+          : community === 'meetings' ? <CommunityMeetings key={account.id} accountId={account.id} workspace="doctor" />
           : community ? <ManagedCommunity key={account.id} accountId={account.id} blogs={community === 'blogs'} />
           : profile ? <DoctorProfile key={account.id} accountId={account.id} />
           : <DoctorDashboard key={account.id} account={account} />}
@@ -70,6 +73,7 @@ export function AccountLanding({ role, profile = false, community, scheduling, p
           : community === 'detail' ? <CommunityDetail key={account.id} accountId={account.id} />
           : community === 'blogs' ? <CommunityBlogs key={account.id} accountId={account.id} />
           : community === 'chat' ? <CommunityChat key={account.id} accountId={account.id} workspace="patient" />
+          : community === 'meetings' ? <CommunityMeetings key={account.id} accountId={account.id} workspace="patient" />
           : profile ? <PatientProfile accountId={account.id} />
           : <PatientDashboard account={account} />}
       </Suspense>

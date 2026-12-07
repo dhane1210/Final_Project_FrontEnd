@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, BookOpen, MessageCircle, UsersRound } from 'lucide-react'
+import { ArrowLeft, BookOpen, CalendarDays, MessageCircle, UsersRound } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { apiClient } from '@/shared/api/client'
@@ -51,6 +51,9 @@ function OwnedCommunity({ accountId, id, blogs }: { accountId: number; id: numbe
         <div className="flex flex-wrap gap-2">
           <Link to={blogDirectoryPath(id, 'doctor')} className={buttonVariants({ variant: 'secondary' })}>
             <BookOpen aria-hidden="true" /> Blogs
+          </Link>
+          <Link to={`${communityPath(id, 'doctor')}/meetings`} className={buttonVariants({ variant: 'secondary' })}>
+            <CalendarDays aria-hidden="true" /> Meetings
           </Link>
           <Link to={`${communityPath(id, 'doctor')}/chat`} className={buttonVariants({ variant: 'secondary' })}>
             <MessageCircle aria-hidden="true" /> Chat

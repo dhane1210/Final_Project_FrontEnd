@@ -24,6 +24,8 @@ export function App() {
         <Route path="patient/communities" element={<AccountLanding role="USER" community="directory" />} />
         <Route path="patient/communities/:communityId" element={<AccountLanding role="USER" community="detail" />} />
         <Route path="patient/communities/:communityId/chat" element={<AccountLanding role="USER" community="chat" />} />
+        <Route path="patient/communities/:communityId/meetings" element={<AccountLanding role="USER" community="meetings" />} />
+        <Route path="patient/communities/:communityId/meetings/:meetingId" element={<AccountLanding role="USER" community="meetings" />} />
         <Route path="patient/communities/:communityId/blogs" element={<AccountLanding role="USER" community="blogs" />} />
         <Route path="patient/communities/:communityId/blogs/:blogId" element={<AccountLanding role="USER" community="blogs" />} />
         <Route path="patient/appointments" element={<AccountLanding role="USER" patientAppointments="history" />} />
@@ -34,6 +36,8 @@ export function App() {
         <Route path="doctor/communities" element={<AccountLanding role="DOCTOR" community="directory" />} />
         <Route path="doctor/communities/:communityId" element={<AccountLanding role="DOCTOR" community="detail" />} />
         <Route path="doctor/communities/:communityId/chat" element={<AccountLanding role="DOCTOR" community="chat" />} />
+        <Route path="doctor/communities/:communityId/meetings" element={<AccountLanding role="DOCTOR" community="meetings" />} />
+        <Route path="doctor/communities/:communityId/meetings/:meetingId" element={<AccountLanding role="DOCTOR" community="meetings" />} />
         <Route path="doctor/communities/:communityId/blogs" element={<AccountLanding role="DOCTOR" community="blogs" />} />
         <Route path="doctor/communities/:communityId/blogs/:blogId" element={<AccountLanding role="DOCTOR" community="blogs" />} />
         <Route path="doctor/scheduling" element={<AccountLanding role="DOCTOR" scheduling="availability" />} />

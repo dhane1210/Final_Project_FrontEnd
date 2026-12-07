@@ -28,4 +28,6 @@
   All 63 frontend tests, build, and lint passed. Production browser checks against isolated Spring, MySQL, and the pinned model verified real predictions, saved results after reload, access isolation, and recovery after an NLP outage.
 - **8.10.1 Community chat** — shared patient and doctor chat using the restored standalone Socket.IO service and Spring history.
   All 70 frontend tests, build, and lint passed. Two separate production browser sessions against Spring and disposable MySQL verified bidirectional delivery, history after reload, deduplication, catch-up after a service restart, and revocation while connected.
+- **8.10.2 Community meetings** — scheduling, pre-join media preparation, and native WebRTC meetings with Spring attendance and standalone signaling.
+  All 79 frontend tests, build, lint, the Spring creation regression, and all 14 real-time service tests passed. Separate production browser sessions using fake devices verified attendance, audio and video reception, peer reconstruction after a signaling restart, departure, membership eviction, device cleanup, and chat delivery alongside signaling.
 - Later tasks will connect user and doctor workflows to Spring.

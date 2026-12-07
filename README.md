@@ -58,6 +58,18 @@ Messages support up to 1,000 Unicode code points. Drafts stay in memory while th
 
 Spring can return HTTP 401 for a denied room even when the account session is still valid. Mindful checks `/api/users/me` before ending the login in that case.
 
+## Community meetings
+
+Open **Meetings** inside a joined or managed community. Members and creators can schedule a meeting and prepare their camera and microphone before joining. You can join with audio only or receive media without granting either permission. The schedule uses browser-local times converted to instants. Spring exposes creation, attendance, and departure. The schedule does not provide editing, cancellation, or a host-wide end action.
+
+Start signaling in the separate WebRTC checkout with `npm --prefix webrtc-group/server start`. The frontend defaults to `VITE_SIGNALING_SERVER=http://127.0.0.1:8000`, independently of chat on port 8001. Use the exact frontend origin for `SIGNALING_ALLOWED_ORIGIN`. Outside localhost, serve the frontend over HTTPS and signaling over HTTPS/WSS. Camera and microphone access depends on browser permissions and device availability. A browser may require an explicit click to play remote audio.
+
+The four-person mesh sends media directly between browser peers. The default STUN server helps discover direct routes. Restrictive NATs or firewalls may require a TURN relay and deployment-managed credentials. The local test uses fake devices and does not verify TURN or cross-network connectivity.
+
+The browser registers attendance by numeric meeting ID and joins signaling by meeting UUID. Failed admissions roll back attendance activated by that attempt while protecting an existing session. An abrupt tab or device shutdown, expired token, lost backend connection, or concurrent sessions on different devices can prevent guaranteed cleanup. Spring stores account-level attendance independently of socket subscriptions.
+
+Signaling rechecks community access periodically and disconnects a revoked participant when it confirms denial. Mindful closes the affected peer connections and releases the evicted browser's devices on that notification. Revocation can take until the next successful check. Signaling cannot directly interrupt established peer-to-peer media on a client that ignores the notification.
+
 ## Community blogs
 
 Open **Blogs** from a community to browse at `/patient/communities/:communityId/blogs`. Individual articles open at `/patient/communities/:communityId/blogs/:blogId`. Spring allows joined members and the community creator to publish. Article titles are limited to 200 characters and article content to 255 UTF-8 bytes. The composer shows the byte count and preserves drafts after failed submissions.

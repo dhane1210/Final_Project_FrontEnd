@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import axios from 'axios'
 import { useEffect, useRef, useState } from 'react'
-import { io } from 'socket.io-client'
+import { authenticatedSocket } from '@/shared/realtime/socket'
 import { apiClient } from '@/shared/api/client'
 import { chatHistory, isBlankMessage, joinAck, mergeMessages, messageLimit, roomMessage, sendAck, type ChatMessage } from './chat-api'
 
@@ -22,7 +22,7 @@ export function useCommunityChat(accountId: number, roomId: string, token: strin
   const status = axios.isAxiosError(history.error) ? history.error.response?.status : undefined
 
   useEffect(() => {
-    const socket = io(serviceUrl, { autoConnect: false, forceNew: true, auth: { token } })
+    const socket = authenticatedSocket(serviceUrl, token)
     const options = chatHistory(accountId, roomId)
     const filter = { queryKey: options.queryKey, exact: true }
     const parseMessage = roomMessage(roomId)

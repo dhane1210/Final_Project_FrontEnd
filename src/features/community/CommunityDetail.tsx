@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, BookOpen, MessageCircle, UsersRound } from 'lucide-react'
+import { ArrowLeft, BookOpen, CalendarDays, MessageCircle, UsersRound } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { apiClient } from '@/shared/api/client'
 import { buttonVariants } from '@/shared/ui/button-variants'
@@ -64,6 +64,9 @@ function CommunityInfo({ accountId, id }: { accountId: number; id: number }) {
           <Link to={blogDirectoryPath(id)} className={buttonVariants({ variant: 'secondary' })}>
             <BookOpen aria-hidden="true" /> Blogs
           </Link>
+          {mayInteract && <Link to={`${communityPath(id)}/meetings`} className={buttonVariants({ variant: 'secondary' })}>
+            <CalendarDays aria-hidden="true" /> Meetings
+          </Link>}
           {mayInteract && <Link to={`${communityPath(id)}/chat`} className={buttonVariants({ variant: 'secondary' })}>
             <MessageCircle aria-hidden="true" /> Chat
           </Link>}
