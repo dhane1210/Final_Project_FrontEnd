@@ -8,4 +8,6 @@
   Focused auth tests and isolated Spring browser verification cover session restoration, approval feedback, role routing, and logout.
 - **8.5 Patient workspace** — community dashboard, read-only profile, appointment and meeting summaries.
   All 14 frontend tests, build, and lint passed. Browser checks against isolated Spring and MySQL verified seeded and fresh patients, the read-only profile, and the doctor route guard.
+- **8.6.1 Community discovery and membership** — searchable directory, community details, and patient self-join.
+  All 18 frontend tests, build, and lint passed. Isolated Spring and browser checks verified filtering, joining, persistence, dashboard updates, and membership isolation.
 - Later tasks will connect user and doctor workflows to Spring.

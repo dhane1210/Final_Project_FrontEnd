@@ -35,3 +35,7 @@ Run `npm test` for the focused auth suite. For live checks, use the backend deve
 `/patient` shows joined communities, upcoming pending or confirmed appointments, and upcoming meetings from joined groups. `/patient/profile` reads your account details from Spring and is read-only.
 
 Spring sends appointment times as timezone-free wall-clock values. The dashboard assumes the browser and scheduling timezone agree when deciding whether an appointment is upcoming. Meeting timestamps include a time reference and are displayed in the browser's local timezone.
+
+## Community discovery
+
+Patients can browse and filter groups at `/patient/communities` and open a group at `/patient/communities/:communityId`. Joining uses the signed-in account and updates the dashboard's joined list. The backend does not expose self-service leave. Community metadata comes from the public catalog, while roster access remains governed by Spring.

@@ -3,7 +3,7 @@ import axios from 'axios'
 import { z } from 'zod'
 import { apiClient } from '@/shared/api/client'
 
-const community = z.object({
+export const communitySchema = z.object({
   id: z.number(), name: z.string(), description: z.string().nullish(), topicTag: z.string().nullish(),
 })
 
@@ -22,16 +22,16 @@ const profile = z.object({
   createdAt: z.string().nullish(),
 })
 
-function patientQuery<T>(accountId: number, key: readonly (string | number)[], path: string, schema: z.ZodType<T>) {
+export function patientQuery<T>(accountId: number, key: readonly (string | number)[], path: string, schema: z.ZodType<T>, publicRead = false) {
   return queryOptions({
     queryKey: ['patient', accountId, ...key],
-    queryFn: async ({ signal }) => schema.parse((await apiClient.get(path, { signal })).data),
+    queryFn: async ({ signal }) => schema.parse((await apiClient.get(path, { signal, headers: publicRead ? { Authorization: false } : undefined })).data),
     retry: (failures, error) => failures < 1 && axios.isAxiosError(error) &&
       (!error.response || error.response.status >= 500),
   })
 }
 
-export const joinedCommunities = (id: number) => patientQuery(id, ['communities'], '/communities/joined', z.array(community))
+export const joinedCommunities = (id: number) => patientQuery(id, ['communities'], '/communities/joined', z.array(communitySchema))
 export const appointments = (id: number) => patientQuery(id, ['appointments'], '/appointments/mine', z.array(appointment))
 export const communityMeetings = (id: number, communityId: number) =>
   patientQuery(id, ['meetings', communityId], `/meetings/community/${communityId}`, z.array(meeting))

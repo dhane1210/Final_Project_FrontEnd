@@ -10,14 +10,17 @@ import { landingFor, useAuth } from './auth'
 const PatientDashboard = lazy(() => import('@/features/patient/PatientDashboard').then(({ PatientDashboard }) => ({ default: PatientDashboard })))
 const PatientProfile = lazy(() => import('@/features/patient/PatientProfile').then(({ PatientProfile }) => ({ default: PatientProfile })))
 
-export function AccountLanding({ role, profile = false }: { role: 'USER' | 'DOCTOR'; profile?: boolean }) {
+const CommunityDirectory = lazy(() => import('@/features/community/CommunityDirectory').then(({ CommunityDirectory }) => ({ default: CommunityDirectory })))
+const CommunityDetail = lazy(() => import('@/features/community/CommunityDetail').then(({ CommunityDetail }) => ({ default: CommunityDetail })))
+
+export function AccountLanding({ role, profile = false, community }: { role: 'USER' | 'DOCTOR'; profile?: boolean; community?: 'directory' | 'detail' }) {
   const { account, status, signOut } = useAuth()
   if (status !== 'ready') return <SessionCheck />
   if (!account) return <Navigate to="/login" replace />
   if (account.role !== role) return <Navigate to={landingFor(account.role)} replace />
 
   const items = [{ label: 'Overview', to: landingFor(role) }]
-  if (role === 'USER') items.push({ label: 'Profile', to: '/patient/profile' })
+  if (role === 'USER') items.push({ label: 'Communities', to: '/patient/communities' }, { label: 'Profile', to: '/patient/profile' })
 
   const logoutButton = <button type="button" className={buttonVariants({ variant: 'secondary' })} onClick={signOut}>Sign out</button>
   const content = (
@@ -32,7 +35,10 @@ export function AccountLanding({ role, profile = false }: { role: 'USER' | 'DOCT
   ) : (
     <CommunityLayout items={items}>
       <Suspense fallback={<StateMessage state="loading" title="Loading workspace" description="Preparing your patient view." />}>
-        {profile ? <PatientProfile accountId={account.id} /> : <PatientDashboard account={account} />}
+        {community === 'directory' ? <CommunityDirectory key={account.id} accountId={account.id} />
+          : community === 'detail' ? <CommunityDetail key={account.id} accountId={account.id} />
+          : profile ? <PatientProfile accountId={account.id} />
+          : <PatientDashboard account={account} />}
       </Suspense>
       {logoutButton}
     </CommunityLayout>

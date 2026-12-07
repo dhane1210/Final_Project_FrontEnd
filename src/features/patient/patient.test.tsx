@@ -111,7 +111,7 @@ it('redirects doctors away from the patient profile', async () => {
 it('cancels reads when leaving and keeps patient query keys isolated', async () => {
   const adapter = respond(url => url === '/communities/joined' ? groups : new Promise(() => {}))
   const queries = new QueryClient()
-  const view = render(<QueryClientProvider client={queries}><PatientDashboard account={patient} /></QueryClientProvider>)
+  const view = render(<QueryClientProvider client={queries}><MemoryRouter><PatientDashboard account={patient} /></MemoryRouter></QueryClientProvider>)
   await screen.findByRole('heading', { name: 'Garden group' })
   const requests = adapter.mock.calls.map(([config]) => config)
   view.unmount()

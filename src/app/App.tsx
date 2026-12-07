@@ -21,6 +21,8 @@ export function App() {
         <Route path="login" element={<Suspense fallback={formLoading}><LoginPage /></Suspense>} />
         <Route path="register" element={<Suspense fallback={formLoading}><RegistrationPage /></Suspense>} />
         <Route path="patient" element={<AccountLanding role="USER" />} />
+        <Route path="patient/communities" element={<AccountLanding role="USER" community="directory" />} />
+        <Route path="patient/communities/:communityId" element={<AccountLanding role="USER" community="detail" />} />
         <Route path="patient/profile" element={<AccountLanding role="USER" profile />} />
         <Route path="doctor" element={<AccountLanding role="DOCTOR" />} />
         <Route path="unsupported-account" element={

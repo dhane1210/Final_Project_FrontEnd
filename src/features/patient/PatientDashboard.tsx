@@ -1,4 +1,6 @@
 import { useQueries, useQuery } from '@tanstack/react-query'
+import { Link } from 'react-router-dom'
+import { communityPath } from '@/features/community/community-api'
 import { CalendarDays, HeartHandshake, UsersRound } from 'lucide-react'
 import type { Account } from '@/features/auth/auth'
 import { appointments, communityMeetings, displayTime, joinedCommunities } from './patient-api'
@@ -44,7 +46,7 @@ export function PatientDashboard({ account }: { account: Account }) {
             : <ul className="space-y-3">
               {groups.map(group => (
                 <li key={group.id} className="space-y-2 rounded-xl border border-border bg-card p-4 wrap-anywhere">
-                  <h3 className="font-bold">{group.name}</h3>
+                  <h3 className="font-bold"><Link className="text-primary hover:underline" to={communityPath(group.id)}>{group.name}</Link></h3>
                   {group.description && <p className="text-sm text-muted-foreground">{group.description}</p>}
                   {group.topicTag && <span className="inline-block rounded-md bg-secondary px-2 py-1 text-xs font-medium text-secondary-foreground">{group.topicTag}</span>}
                 </li>

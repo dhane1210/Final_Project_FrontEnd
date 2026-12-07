@@ -9,6 +9,7 @@ export const apiClient = axios.create({
 export function bindApiSession(getToken: () => string | null, getRevision: () => number, onUnauthorized: () => void) {
   const revisions = new WeakMap<InternalAxiosRequestConfig, number>()
   const request = apiClient.interceptors.request.use((config) => {
+    if (config.headers.get('Authorization') === false) return config
     if (config.url === '/auth/login' || config.url === '/auth/register') return config
     const token = getToken()
     if (token) {
