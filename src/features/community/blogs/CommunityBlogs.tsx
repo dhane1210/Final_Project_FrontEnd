@@ -7,6 +7,7 @@ import { buttonVariants } from '@/shared/ui/button-variants'
 import { PatientState } from '@/features/patient/PatientState'
 import { joinedCommunities } from '@/features/patient/patient-api'
 import { communityDetail, communityPath, type CommunityWorkspace } from '../community-api'
+import { AnalysisPanel } from '../analysis/AnalysisPanel'
 import { BlogComposer } from './BlogComposer'
 import { blogDirectoryPath, blogPath, blogQuery, blogsQuery, ownedBlogIds, type Blog } from './blog-api'
 
@@ -111,6 +112,13 @@ function BlogReader({ accountId, communityId, blogId, workspace }: { accountId: 
   const ownership = useQuery({ ...ownedBlogIds(accountId), enabled: article.data?.anonymous === true })
   const Title = workspace === 'doctor' ? 'h2' : 'h1'
   const mayDelete = article.data?.anonymous ? ownership.data?.includes(blogId) : article.data?.authorId === accountId
+  const group = useQuery({ ...communityDetail(accountId, communityId), enabled: !!mayDelete })
+  const membership = useQuery({
+    ...joinedCommunities(accountId),
+    enabled: !!mayDelete && group.isSuccess && group.data.createdBy !== accountId,
+  })
+  const mayAnalyze = mayDelete && group.isSuccess && (group.data.createdBy === accountId ||
+    (membership.isSuccess && membership.data.some(item => item.id === communityId)))
   const remove = useMutation({
     mutationFn: () => apiClient.delete(`/blogs/${blogId}`, { verifySessionOnUnauthorized: true }),
     onSuccess: () => {
@@ -137,6 +145,7 @@ function BlogReader({ accountId, communityId, blogId, workspace }: { accountId: 
             <p className="max-w-prose leading-relaxed whitespace-pre-wrap wrap-anywhere">{article.data.content}</p>
             {article.data.anonymous && ownership.isError && <PatientState state="error" title="Article ownership"
               description="Could not verify whether you can delete this article." retry={ownership.refetch} />}
+            {mayAnalyze && <AnalysisPanel accountId={accountId} communityId={communityId} contentType="BLOG" sourceId={blogId} />}
             {mayDelete && (confirm ? <div className="space-y-2 border-t border-border pt-4 text-sm">
               <p>Delete this article permanently?</p>
               {remove.isError && <p role="alert" className="text-destructive">Could not delete this article. It is still listed.</p>}

@@ -5,14 +5,16 @@ import { apiClient } from '@/shared/api/client'
 import { buttonVariants } from '@/shared/ui/button-variants'
 import { displayTime } from '@/features/patient/patient-api'
 import { PatientState } from '@/features/patient/PatientState'
+import { AnalysisPanel } from '../analysis/AnalysisPanel'
+import { savedAnalysis } from '../analysis/analysis-api'
 import { CommentThread } from './CommentThread'
 import { discussionWrite, postsQuery, type Post } from './discussion-api'
 import { PostComposer } from './PostComposer'
 import { PostImage } from './PostImage'
 import { Reactions } from './Reactions'
 
-function PostCard({ post, accountId, communityId, mayInteract, mayManage }: {
-  post: Post; accountId: number; communityId: number; mayInteract: boolean; mayManage: boolean
+function PostCard({ post, accountId, communityId, mayInteract, mayManage, mayAnalyze }: {
+  post: Post; accountId: number; communityId: number; mayInteract: boolean; mayManage: boolean; mayAnalyze: boolean
 }) {
   const [thread, setThread] = useState(false)
   const [editing, setEditing] = useState(false)
@@ -65,6 +67,7 @@ function PostCard({ post, accountId, communityId, mayInteract, mayManage }: {
           <MessageCircle aria-hidden="true" /> {thread ? 'Hide comments' : 'Comments'}
         </button>
       </div>}
+      {mayAnalyze && <AnalysisPanel accountId={accountId} communityId={communityId} contentType="POST" sourceId={post.id} />}
       {thread && mayInteract && <CommentThread accountId={accountId} postId={post.id} />}
     </article>
   )
@@ -80,6 +83,11 @@ export function DiscussionFeed({ accountId, communityId, mayInteract }: {
   const ownership = useQuery({ queryKey: ownershipKey, queryFn: (): number[] => [], enabled: false, gcTime: Infinity })
   const [composing, setComposing] = useState(false)
   const sortedPosts = [...(posts.data ?? [])].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
+  const analyses = useQuery({
+    ...savedAnalysis(accountId, communityId),
+    enabled: mayInteract && sortedPosts.some(post => post.anonymous && !ownership.data?.includes(post.id)),
+  })
+  const analyzedPosts = new Set(analyses.data?.filter(item => item.contentType === 'POST').map(item => item.sourceId))
   return (
     <section aria-labelledby="discussion-heading" className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -98,8 +106,12 @@ export function DiscussionFeed({ accountId, communityId, mayInteract }: {
       {posts.isPending ? <PatientState state="loading" title="Discussion" description="Loading community posts." />
         : posts.isError ? <PatientState state="error" title="Discussion" description="Could not load posts." retry={posts.refetch} />
         : sortedPosts.length ? <ul className="space-y-3">
-          {sortedPosts.map(post => <li key={post.id}><PostCard post={post} accountId={accountId} communityId={communityId}
-            mayInteract={mayInteract} mayManage={mayInteract && (post.anonymous ? !!ownership.data?.includes(post.id) : post.authorId === accountId)} /></li>)}
+          {sortedPosts.map(post => {
+            const mayManage = mayInteract && (post.anonymous ? !!ownership.data?.includes(post.id) : post.authorId === accountId)
+            const mayAnalyze = mayManage || (mayInteract && post.anonymous && analyzedPosts.has(post.id))
+            return <li key={post.id}><PostCard post={post} accountId={accountId} communityId={communityId}
+              mayInteract={mayInteract} mayManage={mayManage} mayAnalyze={mayAnalyze} /></li>
+          })}
         </ul> : <PatientState state="empty" title="No posts yet" description="This community’s discussions will appear here." />}
     </section>
   )

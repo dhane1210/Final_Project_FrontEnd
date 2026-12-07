@@ -85,3 +85,11 @@ Slot and appointment times are timezone-free wall-clock values, and the browser 
 The patient **Wellbeing assessments** page at `/patient/assessments` reports that assessments are currently unavailable. The original frontend history contains a teaser and mock summary, with no recoverable questionnaire or scoring key. Questionnaire delivery, scoring, result display, and history are deferred.
 
 Spring's authenticated `POST /api/quiz/submit` requires the caller's own `userId`, stores the supplied score and server-generated timestamp, and returns a submission acknowledgement. It exposes no questionnaire or history endpoint.
+
+## Private MentalBERT analysis
+
+Open **Private analysis** on an eligible community post or article you authored. Community access is required, and Spring verifies authorship, community access, and result ownership. Anonymous articles use the existing ownership lookup. Anonymous posts can surface the panel from session-local ownership or a saved analysis owned by the signed-in account. After a reload, an anonymous post without a saved analysis may no longer show the action.
+
+React sends only content and community identifiers to Spring. Spring sends the stored text to its configured MentalBERT service and saves each successful result. The panel shows the latest saved category, model confidence, and analysis time as a snapshot that may predate edits. Predictions are experimental and informational. Model confidence is neither clinical probability nor condition severity, and the classification cannot provide a medical diagnosis.
+
+Saved snapshots remain available during an NLP service outage. Once the service recovers, use **Try analysis again** to rerun the request. Doctor accounts have the same author-only controls for their eligible content. Individual patient analysis remains private.

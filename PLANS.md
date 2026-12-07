@@ -24,4 +24,6 @@
   All 54 frontend tests, build, and lint passed. Production browser checks against Spring verified pending booking, history, doctor cancellation, released availability, and competing-booking draft retention.
 - **8.9.1 Wellbeing assessments** — patient availability page. Questionnaire, scoring, results, and history are deferred.
   All 57 frontend tests, build, and lint passed. The existing Spring integration test verified caller ownership and stored results in disposable MySQL.
+- **8.9.2 MentalBERT analysis** — private, author-only analysis for eligible community posts and articles, with saved snapshots and manual retry.
+  All 63 frontend tests, build, and lint passed. Production browser checks against isolated Spring, MySQL, and the pinned model verified real predictions, saved results after reload, access isolation, and recovery after an NLP outage.
 - Later tasks will connect user and doctor workflows to Spring.
