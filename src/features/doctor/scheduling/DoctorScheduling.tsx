@@ -73,6 +73,8 @@ function HospitalAssociations({ accountId }: { accountId: number }) {
         </ul>}
       {catalog.isPending ? <PatientState state="loading" title="Hospital catalog" description="Loading hospitals you can add." />
         : catalog.isError ? <PatientState state="error" title="Hospital catalog" description="Hospital options could not be loaded." retry={catalog.refetch} />
+        : catalog.data.length === 0 ? <PatientState state="empty" title="No hospitals in the directory"
+            description="An administrator needs to add a hospital before you can associate it with your schedule." />
         : associations.isSuccess && (options.length ? <form className="space-y-2" onSubmit={event => {
           event.preventDefault()
           if (!selectedHospital || change.isPending) return

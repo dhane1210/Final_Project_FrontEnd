@@ -91,8 +91,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data } = await apiClient.post('/auth/login', credentials)
     const session = loginResponseSchema.parse(data)
     if (revision.current !== current) throw new Error('Session changed')
-    if (session.user.role === 'ADMIN') updateSession(null, null)
-    else updateSession(session.token, session.user)
+    updateSession(session.token, session.user)
     return session.user
   }
 

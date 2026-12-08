@@ -4,9 +4,14 @@ Mindful is a university portfolio project for mental wellbeing and community sup
 
 The design system includes a community-focused public shell, reusable community and professional layouts, and light, dark, and system themes. The theme selector saves your choice in this browser and defaults to your system preference. Inter and Plus Jakarta Sans are served with the app.
 
-- `/preview/community` shows a fictional discussion feed and group discovery.
-- `/preview/professional` shows a fictional practice overview, schedule, and follow-ups.
-- `/preview` and `/preview/dashboard` redirect to the corresponding new previews.
+## Architecture
+
+| Component | Stack and responsibility |
+| --- | --- |
+| Frontend | Node.js 22.22.1 builds the React 19 and TypeScript app with Vite. React Router and TanStack Query handle navigation and server state. Axios, Zod, Tailwind, and shadcn/ui support the API boundary and interface. Nginx serves the build in Docker. |
+| Spring Boot | Java 17 and Spring Modulith organize Accounts, Community, Scheduling, Doctor Portal, Assessments, and Analysis. Spring validates sessions and access. MySQL stores application data, Flyway owns migrations, and Redis optionally caches hospital listings. |
+| Real-time services | Separate Node.js and Socket.IO processes handle chat and meeting signaling. They verify access through Spring. Spring persists chat messages and meeting attendance. Browsers exchange meeting media peer to peer with WebRTC. |
+| MentalBERT | Python 3.12, Flask, Gunicorn, CPU PyTorch, and Transformers serve the pinned model from a read-only cache. Spring submits content for inference and stores private results. |
 
 ## Run locally
 
@@ -24,7 +29,7 @@ The original university frontend is available at the `university-original` Git t
 
 ### Production bundle
 
-The workspace shell and portfolio previews load when their routes open. The meeting directory loads without the WebRTC room or Socket.IO. Those assets load when an eligible meeting room opens.
+Workspace code loads when its routes open. The meeting directory loads without the WebRTC room or Socket.IO. Those assets load when an eligible meeting room opens. The following bundle comparison was recorded in Task 8.11.1.
 
 | JavaScript size | Before | After |
 | --- | ---: | ---: |
@@ -38,20 +43,48 @@ The build is below Vite’s existing 500 kB chunk warning threshold. Rollup stil
 
 Use Docker Compose v2 with `!reset` support. The four repositories keep separate Compose projects and share the external `mindful-network`. The full-stack overrides hide the host ports for Spring, MySQL, Redis, and MentalBERT. Vite and the standalone service commands still use their existing local settings.
 
-Create the network once with `docker network inspect mindful-network >/dev/null 2>&1 || docker network create mindful-network`. Then run these commands in order, from each repository root:
+### Start with Go Task on Kubuntu
 
-| Repository | Command |
+Install Go Task with the Node version in `.nvmrc`. This global install leaves the project lockfile untouched. [Go Task installation](https://taskfile.dev/docs/installation)
+
+```sh
+nvm use
+npm install -g @go-task/cli
+task --version
+```
+
+Full-stack startup requires Docker and Python 3. Before the first run, set `MINDFUL_HF_MODEL_CACHE` in the NLP checkout’s local `.env` or export it in your shell. Point it to the existing model repository cache directory containing both `snapshots/` and `blobs/`. Set `MINDFUL_UID` and `MINDFUL_GID` to your local numeric user and group IDs so the worker can read the mounted snapshot. The existing Compose configuration mounts that cache read-only and selects the pinned revision.
+
+Set `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_ROOT_PASSWORD`, and a 64-character hexadecimal `JWT_SECRET` in the backend repository’s private `.env`. Set `NLP_SERVICE_ALLOWED_PREDICTIONS` to the exact label list in the NLP README. Set `MINDFUL_HOSPITAL_CACHE_ENABLED=true` to use Redis. The backend development guide covers administrator bootstrap and doctor approval. Keep runtime credentials in private configuration and the model cache outside the build contexts.
+
+From the frontend repository, run the full stack with Go Task.
+
+```sh
+task stack:up
+task stack:status
+task stack:down
+```
+
+`stack:up` checks the configuration and pinned cache, creates `mindful-network` if needed, and waits for MentalBERT, the backend project, the real-time project, and Nginx in that order. It prints the local URL, which defaults to **`http://localhost:5173`**. Set `MINDFUL_WEB_PORT` in the frontend’s local `.env` or shell to change the port. Go Task sets the matching real-time browser origin during startup.
+
+Run `task` to list commands, including `stack:build`, `stack:restart`, `stack:logs`, and `stack:test`. Startup builds missing application images and reuses existing ones. After source changes, run `task stack:build` followed by `task stack:up`. The test tasks use each checkout’s existing local toolchain and installed dependencies.
+
+The default checkout paths are the sibling `Final_Project_backend/mindful`, `Mindful-ML/mindful-nlp-service`, and `WebRTC`. Set `MINDFUL_BACKEND_DIR`, `MINDFUL_NLP_DIR`, or `MINDFUL_WEBRTC_DIR` in the shell if yours differ. `MINDFUL_STACK_PROJECT` defaults to `mindful` and prefixes all four Compose project names. Keep that prefix and the same local Compose settings for the stack’s lifecycle. Compose scopes the database and upload volumes to the project name, so the Task stack and a default manual launch use separate data. Stop other copies of the services before starting a stack on the shared network.
+
+### Run a project independently
+
+Each Taskfile supports `task build`, `task up`, `task down`, `task restart`, `task logs`, `task status`, `task test`, and `task config`. Run backend tasks from `Final_Project_backend/mindful`. To use the full-stack port overrides with an individual backend or NLP task, set `MINDFUL_FULL_STACK=1` and reuse the same Compose project name and environment for subsequent commands. The existing manual Compose commands remain available.
+
+| Repository | Manual full-stack command |
 | --- | --- |
 | MentalBERT | `docker compose -f compose.yaml -f compose.full-stack.yaml up -d --build --wait --wait-timeout 150` |
 | Spring Boot | `docker compose -f compose.yaml -f compose.full-stack.yaml --profile backend --profile redis up -d --build --wait` |
 | WebRTC | `docker compose build chat` followed by `docker compose up -d --no-build --wait` |
 | Frontend | `docker compose up -d --build --wait` |
 
-Before starting MentalBERT, set `MINDFUL_HF_MODEL_CACHE` to the existing model repository cache directory containing both `snapshots/` and `blobs/`. Set `MINDFUL_UID` and `MINDFUL_GID` to your local numeric user and group IDs so the worker can read the mounted snapshot. The existing Compose configuration mounts that cache read-only and selects the pinned revision.
+For manual startup, create the network once with `docker network inspect mindful-network >/dev/null 2>&1 || docker network create mindful-network`. Run the commands in order from the respective Compose directories. For a custom frontend port, set `MINDFUL_BROWSER_ORIGIN` in the WebRTC environment to the matching `http://localhost:<port>`.
 
-Before starting Spring, set `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_ROOT_PASSWORD`, and `JWT_SECRET` in the backend repository’s private `.env`. Set `NLP_SERVICE_ALLOWED_PREDICTIONS` to the exact label list in the NLP README. Set `MINDFUL_HOSPITAL_CACHE_ENABLED=true` to use Redis. The backend development guide covers administrator bootstrap and doctor approval. Keep runtime credentials in private configuration and the model cache outside the build contexts.
-
-Open **`http://localhost:5173`**. If that port is occupied, set `MINDFUL_WEB_PORT` for the frontend Compose project and set `MINDFUL_BROWSER_ORIGIN` in the WebRTC project to the matching `http://localhost:<port>`. The container build sets `VITE_API_BASE_URL=/api` and uses same-origin Socket.IO with `VITE_CHAT_PATH=/chat/socket.io` and `VITE_SIGNALING_PATH=/signaling/socket.io`. These are browser paths. The following service names resolve only on Docker networks:
+The frontend container build sets `VITE_API_BASE_URL=/api`, `VITE_CHAT_PATH=/chat/socket.io`, and `VITE_SIGNALING_PATH=/signaling/socket.io`. These are same-origin browser paths. The service names below resolve on Docker networks.
 
 | Browser path | Docker destination |
 | --- | --- |
@@ -62,17 +95,85 @@ Open **`http://localhost:5173`**. If that port is occupied, set `MINDFUL_WEB_POR
 
 Only Nginx publishes a host port. The database and Redis stay on the backend project’s private network. Health checks cover each listener and the existing Spring, MySQL, Redis, and NLP readiness probes. Nginx refreshes upstream addresses using Docker DNS. Keep one active service per alias on the shared network.
 
-Stop each project independently with `docker compose down`, using the same files and profiles as startup. This preserves the shared network, named volumes, and host model cache. Stopping one upstream temporarily affects only the workflows that need it.
+`task stack:down` stops all four projects in reverse order. For an independently started project, use `task down` or `docker compose down` with the same files, profiles, and project name as startup. These commands preserve the shared network, named volumes, and host model cache.
 
 This configuration is for a loopback deployment. A non-local deployment needs HTTPS/WSS and matching allowed origins. WebRTC media travels between browsers, and some networks require TURN. The Docker setup supplies no TURN relay.
 
+### Reviewer walkthrough
+
+Start the stack with a disposable database and synthetic accounts. Provision an administrator, add a hospital under **Hospitals**, and approve a registered doctor under **Doctor approvals**. Sign in as the doctor, create a community, associate the hospital, and add an availability slot. In a separate patient browser session, join the community, publish a post, run its private analysis, and book the slot. Confirm the appointment as the doctor, exchange a chat message, and join and leave a scheduled community meeting from both sessions.
+
+### Restoration status
+
+The local patient and doctor workflows include authentication, community discovery and discussions, blogs, appointment scheduling and booking, private MentalBERT analysis, chat, and meetings. Wellbeing questionnaires, scoring, and the experimental questionnaire ML services remain deferred. Patient self-service appointment cancellation and meeting editing or cancellation have no supported Spring workflow.
+
+Local verification covers the loopback Docker stack. HTTPS/WSS deployment, TURN and cross-network media, and public-release readiness remain outside that verification. The backend’s historical credential exposure and the real-time dependency advisories are tracked separately in their respective repositories.
+
 ## Authentication
 
-Visit `/register` to create a patient or doctor account, then use `/login`. New doctor accounts require backend administrator approval. Patients land at `/patient` and approved doctors at `/doctor`.
+Visit `/register` to create a patient or doctor account, then use `/login`. New doctor accounts require administrator approval. Patients land at `/patient`, approved doctors at `/doctor`, and administrators at `/admin`.
 
 The JWT lives in tab-scoped session storage for reloads. Spring validates it through `/api/users/me` before protected content opens. Signing out clears the token and query cache. An expired or rejected session requires another sign-in.
 
 Run `npm test` for the focused auth suite. For live checks, use the backend development guide's isolated synthetic demo setup and run Vite at `http://localhost:5173` with the API URL pointing to Spring. Use fresh synthetic accounts for registration and the approved demo doctor for the professional route.
+
+## Administrator workspace
+
+Use **Doctor approvals** at `/admin/approvals` to approve or reject a pending registration. A submitted decision cannot be repeated. The dashboard and account directory reflect Spring's patient, doctor, and community records. The community directory is read-only, and the profile shows the signed-in administrator's own account.
+
+Use **Hospitals** at `/admin/hospitals` to search, add, or edit hospitals. Doctors can associate new hospitals from their scheduling workspace and then add available slots. Hospital deletion is unavailable in the workspace because the existing endpoint does not handle linked records explicitly.
+
+Normal startup leaves a fresh database free of demo records. Existing hospital and profile records are preserved. The backend's separate opt-in demo profile remains available for testing.
+
+### Rebuild and provision a local administrator once
+
+Run these commands from the frontend checkout in Bash with your usual Compose configuration loaded. They target the existing projects created by `task stack:up`. Set `prefix` to the same value used at startup and adjust `backend_dir` if the backend checkout is elsewhere.
+
+```bash
+prefix=${MINDFUL_STACK_PROJECT:-mindful}
+backend_dir=../Final_Project_backend/mindful
+
+MINDFUL_FULL_STACK=1 COMPOSE_PROJECT_NAME="$prefix-backend" task -d "$backend_dir" build
+COMPOSE_PROJECT_NAME="$prefix-frontend" task build
+```
+
+If an active administrator already exists, run regular `up` for those two projects with the same settings and skip provisioning. Otherwise, use a fresh username and email and a unique password with at least 16 characters after trimming and no more than 72 UTF-8 bytes. Enter the password at the hidden prompt.
+
+```bash
+read -r -p 'New administrator email: ' admin_email
+read -r -p 'New administrator username: ' admin_username
+read -r -s -p 'New administrator password: ' admin_password
+printf '\n'
+
+MINDFUL_FULL_STACK=1 COMPOSE_PROJECT_NAME="$prefix-backend" \
+  MINDFUL_ADMIN_ENABLED=true MINDFUL_ADMIN_EMAIL="$admin_email" \
+  MINDFUL_ADMIN_USERNAME="$admin_username" MINDFUL_ADMIN_PASSWORD="$admin_password" \
+  task -d "$backend_dir" up
+```
+
+After Spring becomes healthy, disable provisioning and clear the runtime settings. Remove any provisioning values from the backend's private `.env` as well. Compose replaces the backend container with the new settings and preserves the database and upload volumes.
+
+```bash
+unset admin_email admin_username admin_password
+unset MINDFUL_ADMIN_ENABLED MINDFUL_ADMIN_EMAIL MINDFUL_ADMIN_USERNAME MINDFUL_ADMIN_PASSWORD
+MINDFUL_FULL_STACK=1 COMPOSE_PROJECT_NAME="$prefix-backend" \
+  MINDFUL_ADMIN_ENABLED=false MINDFUL_ADMIN_EMAIL= MINDFUL_ADMIN_USERNAME= MINDFUL_ADMIN_PASSWORD= \
+  task -d "$backend_dir" up
+COMPOSE_PROJECT_NAME="$prefix-frontend" task up
+```
+
+Open **`http://localhost:5173/admin`** using your configured frontend port and sign in with the provisioned account. Keep provisioning disabled on subsequent starts.
+
+If you started the projects independently with their default `task up` commands, rebuild from the frontend checkout with:
+
+```bash
+task -d ../Final_Project_backend/mindful build
+task -d ../Final_Project_backend/mindful up
+task build
+task up
+```
+
+For one-time provisioning in that mode, use the same prompt and runtime variables shown above and omit the `MINDFUL_FULL_STACK` and `COMPOSE_PROJECT_NAME` assignments. If you originally set either variable, keep its original value when rebuilding and provisioning.
 
 ## Patient workspace
 

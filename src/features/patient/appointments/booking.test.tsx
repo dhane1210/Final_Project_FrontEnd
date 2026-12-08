@@ -160,3 +160,13 @@ it('redirects a doctor away from booking before reading patient scheduling data'
   await screen.findByRole('heading', { name: 'Doctor workspace' })
   expect(request.mock.calls.map(([config]) => config.url)).toEqual(['/users/me'])
 })
+
+it('offers available doctors with no supplied specialty without creating a specialty filter', async () => {
+  respond(config => config.url === '/doctors/available'
+    ? [{ ...doctors[0], specialty: null }] : directory(config))
+  open()
+  await screen.findByRole('button', { name: /Synthetic clinician A/ })
+  expect(within(screen.getByLabelText('Specialty')).getAllByRole('option')).toHaveLength(1)
+  await chooseSlot()
+  expect((screen.getByRole('button', { name: 'Review booking' }) as HTMLButtonElement).disabled).toBe(false)
+})

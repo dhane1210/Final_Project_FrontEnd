@@ -6,8 +6,6 @@ import { ResponsiveNav } from './ResponsiveNav'
 
 const publicItems = [
   { to: '/', label: 'Home' },
-  { to: '/preview/community', label: 'Community' },
-  { to: '/preview/professional', label: 'Professional' },
 ]
 
 export function PublicLayout() {

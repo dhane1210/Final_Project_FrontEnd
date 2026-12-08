@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { Link, Navigate, Outlet, Route, Routes } from 'react-router-dom'
+import { Link, Outlet, Route, Routes } from 'react-router-dom'
 import { Home } from '@/features/home/Home'
 import { StateMessage } from '@/shared/ui/StateMessage'
 import { buttonVariants } from '@/shared/ui/button-variants'
@@ -8,13 +8,12 @@ import { PublicLayout } from './layouts/PublicLayout'
 const LoginPage = lazy(() => import('@/features/auth/AuthPages').then(({ LoginPage }) => ({ default: LoginPage })))
 const RegistrationPage = lazy(() => import('@/features/auth/AuthPages').then(({ RegistrationPage }) => ({ default: RegistrationPage })))
 
-const ProfessionalPreview = lazy(() => import('@/features/design-preview/ProfessionalPreview').then(({ ProfessionalPreview }) => ({ default: ProfessionalPreview })))
-const CommunityPreview = lazy(() => import('@/features/design-preview/CommunityPreview').then(({ CommunityPreview }) => ({ default: CommunityPreview })))
 const AccountLanding = lazy(() => import('@/features/auth/AccountLanding').then(({ AccountLanding }) => ({ default: AccountLanding })))
+const AdminWorkspace = lazy(() => import('@/features/admin/AdminWorkspace').then(({ AdminWorkspace }) => ({ default: AdminWorkspace })))
+const AdminWorkspacePage = lazy(() => import('@/features/admin/AdminWorkspace').then(({ AdminWorkspacePage }) => ({ default: AdminWorkspacePage })))
 const formLoading = <StateMessage state="loading" title="Loading form" description="Preparing your account form." />
 
 const workspaceLoading = <StateMessage state="loading" title="Loading workspace" description="Preparing your workspace." />
-const previewLoading = <StateMessage state="loading" title="Loading preview" description="Preparing the portfolio preview." />
 
 export function App() {
   return (
@@ -47,19 +46,14 @@ export function App() {
           <Route path="doctor/scheduling" element={<AccountLanding role="DOCTOR" scheduling="availability" />} />
           <Route path="doctor/appointments" element={<AccountLanding role="DOCTOR" scheduling="appointments" />} />
           <Route path="doctor/profile" element={<AccountLanding role="DOCTOR" profile />} />
-        </Route>
-        <Route path="unsupported-account" element={
-          <section className="space-y-4">
-            <h1 className="text-2xl font-bold">Account type unavailable</h1>
-            <p>Mindful currently supports patient and doctor workspaces.</p>
-            <Link to="/login" className={buttonVariants()}>Back to sign in</Link>
-          </section>
-        } />
-        <Route element={<Suspense fallback={previewLoading}><Outlet /></Suspense>}>
-          <Route path="preview" element={<Navigate to="/preview/community" replace />} />
-          <Route path="preview/community" element={<CommunityPreview />} />
-          <Route path="preview/dashboard" element={<Navigate to="/preview/professional" replace />} />
-          <Route path="preview/professional" element={<ProfessionalPreview />} />
+          <Route path="admin" element={<AdminWorkspace />}>
+            <Route index element={<AdminWorkspacePage page="overview" />} />
+            <Route path="approvals" element={<AdminWorkspacePage page="approvals" />} />
+            <Route path="accounts" element={<AdminWorkspacePage page="accounts" />} />
+            <Route path="hospitals" element={<AdminWorkspacePage page="hospitals" />} />
+            <Route path="communities" element={<AdminWorkspacePage page="communities" />} />
+            <Route path="profile" element={<AdminWorkspacePage page="profile" />} />
+          </Route>
         </Route>
         <Route path="*" element={
           <div className="space-y-4">

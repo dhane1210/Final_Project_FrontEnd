@@ -21,7 +21,7 @@ export type Account = z.infer<typeof accountSchema>
 export const loginResponseSchema = z.object({ token: z.string().min(1), user: accountSchema })
 
 export function landingFor(role: Account['role']) {
-  return role === 'ADMIN' ? '/unsupported-account' : role === 'DOCTOR' ? '/doctor' : '/patient'
+  return role === 'ADMIN' ? '/admin' : role === 'DOCTOR' ? '/doctor' : '/patient'
 }
 
 export const AuthContext = createContext<{
